@@ -5,12 +5,14 @@
 
 const { test, expect } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
-const { monthsFromNow, resetData, saveProfile, addGoal, openStep } = require("./helpers");
+const { monthsFromNow, resetData, saveProfile, addGoal, openStep, settled } = require("./helpers");
 
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
-/* axe's findings for what's on screen, as short lines so a failure says what to fix */
+/* axe's findings for what's on screen once it has stopped animating, as short lines so a failure
+   says what to fix */
 async function problems(page) {
+  await settled(page);
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
   return violations.map((v) => `${v.id} (${v.impact}): ${v.help} — ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }

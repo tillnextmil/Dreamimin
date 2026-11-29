@@ -38,4 +38,19 @@ async function openStep(page, step) {
   await expect(page.locator(`#panel-${step}`)).toBeVisible();
 }
 
-module.exports = { monthsFromNow, resetData, saveProfile, addGoal, openStep };
+/* Waits until nothing on the page is animating: the cards fade in when a step opens and status
+   colours fade when they change, and a check run halfway (axe's contrast check, for one) would
+   measure a colour the user never settles on. Endless animations, such as a spinner, are skipped. */
+async function settled(page) {
+  for (let round = 0; round < 5; round++) {
+    const running = await page.evaluate(async () => {
+      const finite = document.getAnimations().filter((a) => a.playState === "running" && a.effect &&
+        a.effect.getComputedTiming().iterations !== Infinity);
+      await Promise.all(finite.map((a) => a.finished.catch(() => {})));
+      return finite.length;
+    });
+    if (running === 0) return;
+  }
+}
+
+module.exports = { monthsFromNow, resetData, saveProfile, addGoal, openStep, settled };
