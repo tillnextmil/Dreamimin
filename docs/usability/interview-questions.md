@@ -10,8 +10,9 @@ interviewer at least once, and nobody leads more than one test.
 
 ## Before we start
 
-- Go through the consent form first. The participant and both interviewers
-  sign it; the signed form is part of the submission.
+- Go through the [consent form](consent-form.md) first. The participant and
+  both interviewers sign it; the signed form is part of the submission.
+- The note-taker fills in the [notes template](notes-template.md).
 - Ask before recording. Recording is optional, and the participant can say no.
 - The lead asks the questions. The note-taker writes down what the participant
   says and does: where they hesitate, wrong clicks, quotes, and roughly how
@@ -55,9 +56,13 @@ about $12,000 in savings, and you want to keep $4,000 of it for emergencies.*
 6. You're thinking about putting an extra $200 a month toward your goals. Find
    out what that would change.
 7. You've decided to skip the trip. Remove it.
-8. *(If built by test day)* Choose how much investment risk you're comfortable
-   with, and compare the options.
-9. *(If built by test day)* Find out whether your retirement savings would last.
+8. You'd rather not take big risks with your money. Set the plan up that way,
+   and see what it changes.
+9. You just got a $2,000 bonus. Decide whether to put it toward the house or
+   to invest more safely, and see how each would change your chances first.
+10. You're 35 and would like to retire at 65, living on about $40,000 a year
+    from your savings until you're 95. Find out whether your money would last.
+    - Follow-up: What would you change to make it last?
 
 ### After each task
 
