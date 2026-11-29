@@ -1,0 +1,23 @@
+# Render Blueprint: publishes the app (page and API) as one web service.
+# On render.com: New > Blueprint, pick this repository, then Apply. Render
+# builds it from main and redeploys on every merge to main. See README.md,
+# "Publish it online".
+services:
+  - type: web
+    name: dreamimin
+    runtime: node
+    plan: free
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/goals
+    envVars:
+      # node:sqlite needs Node 22.13 or newer (see "engines" in package.json)
+      - key: NODE_VERSION
+        value: "22"
+      # Render sets PORT itself. The free plan has no lasting disk, so the
+      # database lives in /tmp and starts empty again after a redeploy or
+      # when the service wakes up from sleeping.
+      - key: DB_FILE
+        value: /tmp/dreamimin.db

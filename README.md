@@ -35,6 +35,24 @@ PORT=4000 DB_FILE=/tmp/dreamimin.db npm start
 The API routes are under `/api` and are listed in
 [SPECIFICATIONS.md](SPECIFICATIONS.md), item 12.
 
+## Publish it online
+
+`render.yaml` publishes the app on [Render](https://render.com) as one web
+service, the page and the API together:
+
+1. Sign in to Render with the GitHub account that can see this repository.
+2. Choose New > Blueprint, pick this repository and Apply.
+3. Render builds `main` with `npm ci --omit=dev`, starts it with
+   `npm start`, and gives the app a public `https://….onrender.com`
+   address. Every merge to `main` deploys again.
+
+The free plan has no lasting disk, so the online copy keeps its data in
+`/tmp`: it starts empty again after a redeploy or when the service wakes
+up after 15 idle minutes (the first visit after that takes about a
+minute). There is also only one profile until sign-in exists, so everyone
+who opens the address shares the same data. For data that lasts, run the
+app locally as above.
+
 ## Run the tests
 
 ```bash

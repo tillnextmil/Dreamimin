@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "description": "A goals-based financial planner.",
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "start": "node server/index.js",
     "test": "jest --verbose"
