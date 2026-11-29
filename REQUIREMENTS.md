@@ -89,12 +89,14 @@ the proposal and the interviews these requirements come from are in
 
 24. As a user, I can enter my age, the age I want to retire at, how much I
     want to take out each year after that, and the age the money should
-    last to, and see the chance that it lasts, with a verdict.
+    last to, and see the chance that it lasts, with a verdict, how much I
+    could take out and still have a realistic chance, and the chance with
+    each of the five ways to invest, so I can choose one.
 
 ## Saved Between Visits
 
 25. As a user, my profile, funds, spending, income and losses, goals, risk
-    preference and latest plan are saved, so they are still there when I
+    preference, retirement plan and latest plan are saved, so they are still there when I
     come back, and the plan I saw is shown again without waiting for it
     to be worked out.
 

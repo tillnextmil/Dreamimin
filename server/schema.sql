@@ -26,6 +26,20 @@ CREATE TABLE IF NOT EXISTS risk_preference (
   esg INTEGER NOT NULL DEFAULT 0 CHECK (esg IN (0, 1))   -- 1: only ESG (values-based) funds
 );
 
+-- Retirement withdrawals (SPECIFICATIONS.md, item 15): one row per profile, added the first time the
+-- user saves it. Net worth and monthly saving come from the profile, so they aren't stored here.
+CREATE TABLE IF NOT EXISTS retirement_plan (
+  retirement_id INTEGER PRIMARY KEY,
+  profile_id INTEGER NOT NULL UNIQUE REFERENCES profile (profile_id) ON DELETE CASCADE,
+  current_age INTEGER NOT NULL,
+  retirement_age INTEGER NOT NULL,
+  lasts_to_age INTEGER NOT NULL,
+  yearly_withdrawal REAL NOT NULL CHECK (yearly_withdrawal > 0),
+  risk_level INTEGER NOT NULL DEFAULT 3 CHECK (risk_level BETWEEN 1 AND 5),
+  CHECK (current_age BETWEEN 18 AND 120 AND retirement_age BETWEEN 18 AND 120 AND lasts_to_age BETWEEN 18 AND 120),
+  CHECK (retirement_age >= current_age AND lasts_to_age > retirement_age)
+);
+
 CREATE TABLE IF NOT EXISTS goal (
   goal_id INTEGER PRIMARY KEY,
   profile_id INTEGER NOT NULL REFERENCES profile (profile_id) ON DELETE CASCADE,

@@ -31,6 +31,9 @@ const { fundsRoutes, expenseRoutes, fundsEventRoutes } = require("./routes/funds
 const RiskPreferenceRepository = require("./repositories/riskPreferenceRepository");
 const RiskPreferenceService = require("./services/riskPreferenceService");
 const riskPreferenceRoutes = require("./routes/riskPreferenceRoutes");
+const RetirementRepository = require("./repositories/retirementRepository");
+const RetirementService = require("./services/retirementService");
+const retirementRoutes = require("./routes/retirementRoutes");
 
 const ROOT = path.join(__dirname, "..");
 /* only the page's own files are served, never the database, package.json or the server code */
@@ -45,6 +48,7 @@ function createApp({ db }) {
   new FundsRepository(db), new ExpenseRepository(db), new FundsEventRepository(db), { profileId: PROFILE_ID }
   );
   const riskPreferenceService = new RiskPreferenceService(new RiskPreferenceRepository(db), { profileId: PROFILE_ID });
+  const retirementService = new RetirementService(new RetirementRepository(db), { profileId: PROFILE_ID });
 
   const app = express();
   app.use(express.json());
@@ -56,6 +60,7 @@ function createApp({ db }) {
   app.use("/api/funds-events", fundsEventRoutes(fundsService));
   app.use("/api/plans", planRoutes(planService));
   app.use("/api/profile", profileRoutes(profileService));
+  app.use("/api/retirement", retirementRoutes(retirementService));
   app.use("/api", (req, res) => {
     res.status(404).json({ error: "There is no such API route." });
   });

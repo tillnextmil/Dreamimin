@@ -1,9 +1,9 @@
 /* ============================================================
-   Starts the page: creates the goal API client and the three
-   step controllers, and keeps them in step. Whenever something
+   Starts the page: creates the API clients and the four step
+   controllers, and keeps them in step. Whenever something
    changes, update() refreshes step 1, then the goals, then the
-   chances for every goal, and tells the step bar. Also handles
-   Start over.
+   chances for every goal, then retirement, and tells the step
+   bar. Also handles Start over.
 
    The page's layers (see README.md):
      views/        what's on screen; no rules, no server calls
@@ -15,17 +15,18 @@
 (function (D) {
   "use strict";
 
-    /* Goals are saved on the server through /api/goals, step 1 (profile, funds, spending, income and
+  /* Goals are saved on the server through /api/goals, step 1 (profile, funds, spending, income and
      losses) through /api/profile, /api/funds, /api/expenses and /api/funds-events, the risk choice
-     through /api/risk-preference, and each finished plan through /api/plans. On a page opened
-     straight from disk, MemoryGoalApi keeps the goals instead (same contract, but they are gone
-     after a reload), the rest stays in memory, and plans aren't saved. */
+     through /api/risk-preference, retirement through /api/retirement, and each finished plan through
+     /api/plans. On a page opened straight from disk, MemoryGoalApi keeps the goals instead (same
+     contract, but they are gone after a reload), the rest stays in memory, and plans aren't saved. */
   const SERVER_SAVES_GOALS = true;
   const useServer = SERVER_SAVES_GOALS && location.protocol.startsWith("http");
   const api = useServer ? new D.GoalApi.HttpGoalApi() : new D.GoalApi.MemoryGoalApi();
   const planApi = useServer ? new D.PlanApi.HttpPlanApi() : null;
   const moneyApi = useServer ? new D.MoneyApi.HttpMoneyApi() : null;
   const riskApi = useServer ? new D.RiskApi.HttpRiskApi() : null;
+  const retirementApi = useServer ? new D.RetirementApi.HttpRetirementApi() : null;
 
   const form = document.getElementById("plan-form");
   /* tells the step navigation (views/steps.js) what changed, so it can update the step bar */
@@ -39,6 +40,7 @@
   });
   const money = D.controllers.money({ form, api: moneyApi, onChange: update, onSpendingChanged: odds.spendingChanged });
   const goals = D.controllers.goals({ form, api, onChange: update });
+  const retirement = D.controllers.retirement({ form, api: retirementApi, notify });
 
   function update() {
     const { profile, funds, fundsReady } = money.refresh();
@@ -49,6 +51,7 @@
     const goal = goals.refresh(profile, wealth);
     const latestIncome = funds && funds.latestIncome ? funds.latestIncome.amount : null;
     odds.show({ profile, goals: goals.all(), selected: goal, fundsReady, wealth, latestIncome });
+    retirement.refresh(profile);   // starts from step 1's net worth and what's left over each month
     notify("plan:update", { profile, goal, goalCount: goals.count() });
   }
 
@@ -57,12 +60,13 @@
   async function startOver() {
     await money.reset();
     odds.reset();
+    await retirement.reset();
     await goals.removeAll();   // updates the page when done
   }
 
   /* Start over asks first when there is something to lose; with nothing entered it just clears */
   document.getElementById("start-over").addEventListener("click", async () => {
-    const somethingToLose = money.hasAnswers() || goals.count() > 0 || goals.hasTyped();
+    const somethingToLose = money.hasAnswers() || goals.count() > 0 || goals.hasTyped() || retirement.hasAnswers();
     if (!somethingToLose || (await D.views.fields.confirm(document.getElementById("start-over-dialog")))) {
       startOver();
     }
@@ -74,4 +78,5 @@
   money.load();
   goals.load();
   odds.loadRisk();
+  retirement.load();
 })(window.Dreamimin);
