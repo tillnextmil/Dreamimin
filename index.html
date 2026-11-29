@@ -508,6 +508,31 @@
 
             <ul class="chances" id="chance-list" aria-label="Your chance of reaching each goal"></ul>
 
+            <section class="odds-section levels" id="compare-section" aria-labelledby="compare-title" hidden>
+              <h3 id="compare-title">Compare the five risk levels</h3>
+              <p class="help" id="compare-help">Each goal's chance if the plan could invest up to each level. Choose a level to preview it; nothing changes until you use it. A quick estimate from the best possible plan (DP), so it can differ a little from the chances above.</p>
+              <p class="meter__caption" id="compare-working" hidden>Comparing the five levels…</p>
+              <div class="levels__scroll">
+                <table class="levels__table" id="compare-table" aria-describedby="compare-help">
+                  <caption class="sr-only">Your chance of reaching each goal at each risk level</caption>
+                  <thead><tr id="compare-head"></tr></thead>
+                  <tbody id="compare-body"></tbody>
+                  <tfoot id="compare-foot"></tfoot>
+                </table>
+              </div>
+              <p class="error" id="compare-error" role="alert"></p>
+              <div class="levels__preview" id="compare-preview" hidden aria-live="polite">
+                <h4 id="compare-preview-title"></h4>
+                <p class="help" id="compare-preview-summary"></p>
+                <ul class="whatif__list" id="compare-preview-list"></ul>
+                <div class="levels__actions">
+                  <button type="button" class="btn btn--primary" id="compare-confirm">Use this level</button>
+                  <button type="button" class="btn btn--ghost" id="compare-cancel">Cancel</button>
+                </div>
+              </div>
+              <p class="help save-status" id="compare-status" aria-live="polite"></p>
+            </section>
+
             <div class="odds__row">
               <section class="odds-section" id="timeline-section" aria-labelledby="timeline-title" hidden>
                 <h3 id="timeline-title">Your money over time</h3>
@@ -659,6 +684,7 @@
   <script src="src/multiGoalPlan.js"></script>
   <script src="src/investmentPortfolio.js"></script>
   <script src="src/riskPreference.js"></script>
+  <script src="src/riskComparison.js"></script>
   <script src="src/upgradeChoice.js"></script>
   <script src="src/availableFunds.js"></script>
   <script src="src/expense.js"></script>
@@ -676,10 +702,12 @@
   <script src="client/views/goalView.js"></script>
   <script src="client/views/timelineChart.js"></script>
   <script src="client/views/oddsView.js"></script>
+  <script src="client/views/riskCompareView.js"></script>
   <script src="client/views/steps.js"></script>
   <script src="client/controllers/moneyController.js"></script>
   <script src="client/controllers/goalController.js"></script>
   <script src="client/controllers/oddsController.js"></script>
+  <script src="client/controllers/riskCompareController.js"></script>
   <script src="client/app.js"></script>
 </body>
 </html>

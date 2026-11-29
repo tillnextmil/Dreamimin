@@ -419,6 +419,40 @@ h2[tabindex]:focus { outline: none; }
   .upgrade__choices { grid-template-columns: 1fr 1fr; }
 }
 
+/* step 3: the five risk levels side by side */
+.levels { margin-top: 18px; }
+.levels__scroll { margin-top: 12px; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); }
+.levels__table { width: 100%; min-width: 520px; border-collapse: collapse; font-variant-numeric: tabular-nums; transition: opacity var(--fast) ease; }
+.levels__table.is-working { opacity: 0.5; }
+.levels__table th, .levels__table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: center; }
+.levels__table tfoot th, .levels__table tfoot td { border-bottom: 0; }
+.levels__table .levels__corner, .levels__table .levels__goal {
+  position: sticky; left: 0; z-index: 1; min-width: 104px; background: var(--surface-2);
+  text-align: left; font-size: 14px; font-weight: 600; overflow-wrap: break-word;
+}
+.levels__table .levels__corner { color: var(--muted); font-weight: 500; vertical-align: bottom; }
+.levels__table .levels__col { padding: 6px 4px; vertical-align: bottom; }
+.levels__level {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; padding: 6px 4px;
+  border: 1px solid transparent; border-radius: 10px; background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.levels__level:hover { border-color: var(--input-hover); }
+.levels__level:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.levels__level[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-soft); }
+.levels__num { font-size: 12px; color: var(--muted); }
+.levels__name { font-size: 14px; font-weight: 600; }
+.levels__badge { padding: 1px 7px; border-radius: 999px; background: var(--primary); color: #fff; font-size: 11px; font-weight: 600; }
+.levels__cell { font-size: 14px; font-weight: 600; }
+.levels__cell[data-tone="ok"] { color: var(--positive); }
+.levels__cell[data-tone="mid"] { color: var(--primary); }
+.levels__cell[data-tone="short"] { color: var(--warning); }
+.levels__total { color: var(--muted); font-weight: 500; }
+.levels__table .is-current { background: rgba(47, 93, 70, 0.05); }
+.levels__table .is-previewing { background: var(--primary-soft); }
+.levels__preview { margin-top: 14px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+.levels__preview h4 { margin: 0; font-size: 15px; }
+.levels__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
 /* step 3: the risk level and ESG choice */
 .risk { display: grid; gap: 0 20px; margin: 4px 0 18px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
 .risk .field { margin-bottom: 12px; }
