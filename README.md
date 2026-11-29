@@ -100,6 +100,7 @@ the in-memory one.
 | MultiGoalPlanner | `src/multiGoalPlanner.js` | Plans every goal together: which to fund in full, in part or skip, and how to invest, checked against a DP benchmark; compares the five risk levels and what-if changes |
 | MultiGoalPlan | `src/multiGoalPlan.js` | That plan's result: each goal's chance and verdict, utility against the benchmark, risk level each year as stages; step 3 shows it |
 | GoalProbability | `src/goalProbability.js` | A chance from 0 to 1, its verdict and its percent |
+| RiskComparison | `src/riskComparison.js` | Every goal's chance at each of the five risk levels side by side; previews a level against the current one and gives the RiskPreference to save (step 3) |
 | InvestmentPortfolio | `src/investmentPortfolio.js` | The five portfolios, low to high risk: expected return and volatility |
 | RetirementPlan | `src/retirementPlan.js` | Yearly withdrawals from the retirement age on, and the chance the money lasts to a chosen age |
 | AvailableFunds | `src/availableFunds.js` | The funds available for the goal, lowered by recorded spending; adds the spending up by category for the step 1 chart (drawn by `client/views/pieChart.js`) |
