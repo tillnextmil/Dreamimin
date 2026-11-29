@@ -86,24 +86,24 @@
     for (const level of levels) {
       const chance = probability(level.chance);
       const item = document.createElement("li");
-      item.className = "levels__item";
+      item.className = "ways__item";
       item.dataset.tone = chance.tone;
       item.classList.toggle("is-chosen", level.riskLevel === chosen);
-      const name = text("span", "levels__name", `${level.riskLevel} · ${level.name}`);
+      const name = text("span", "ways__name", `${level.riskLevel} · ${level.name}`);
       const meter = document.createElement("span");
-      meter.className = "levels__meter";
+      meter.className = "ways__meter";
       meter.setAttribute("aria-hidden", "true");
       const fill = document.createElement("span");
-      fill.className = "levels__fill";
+      fill.className = "ways__fill";
       fill.style.width = `${Math.round(level.chance * 100)}%`;
       meter.append(fill);
-      const value = text("span", "levels__value", chance.toPercent());
+      const value = text("span", "ways__value", chance.toPercent());
       const verdict = text("span", "sr-only", `, ${chance.verdict}`);
       item.append(name, meter, value, verdict);
       if (level.riskLevel === chosen) {
-        item.append(text("span", "levels__chosen", "Your choice"));
+        item.append(text("span", "ways__chosen", "Your choice"));
       } else {
-        const use = text("button", "link-btn levels__use", "Use");
+        const use = text("button", "link-btn ways__use", "Use");
         use.type = "button";
         use.dataset.riskLevel = String(level.riskLevel);
         use.setAttribute("aria-label", `Use ${level.name} (level ${level.riskLevel}), ${chance.toPercent()} chance`);
