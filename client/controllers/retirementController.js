@@ -1,7 +1,8 @@
 /* ============================================================
    Step 4 controller (Your retirement): reads the ages, the
    yearly withdrawal and how to invest, builds a RetirementPlan
-   with the net worth and monthly saving from step 1, and works
+   with the money for goals and the monthly saving from step 1
+   (the same money steps 2 and 3 start from), and works
    out its summary in a Web Worker (on the page when the browser
    blocks workers). With a server, it loads the saved choices
    when the page opens and saves each change through the
@@ -38,6 +39,7 @@
   function createRetirementController({ form, api = null, notify }) {
     const touched = new Set();
     let profile = null;          // step 1's FinancialProfile, or null while step 1 isn't valid
+    let wealth = 0;              // the money for goals (FinancialProfile.moneyForGoals), as app.js works it out
     let savedKey = null;         // the choices the server has (choicesKey), or null when it has none
     let loaded = !api;           // nothing is saved until what's saved has been loaded
     let runTimer = null, saveTimer = null, runId = 0, shownKey = null;
@@ -65,9 +67,11 @@
 
     /* Reads the fields and shows their errors (once a field has been left), saves valid choices, and
        works the plan out again when anything it uses changed. nextProfile is step 1's
-       FinancialProfile, or null; leaving it out keeps the last one. */
-    function refresh(nextProfile = profile) {
+       FinancialProfile, or null, and nextWealth the money for goals the other steps start from;
+       leaving them out keeps the last ones. */
+    function refresh(nextProfile = profile, nextWealth = wealth) {
       profile = nextProfile;
+      wealth = nextWealth;
       const input = read();
       for (const name of Object.keys(FIELDS)) {
         D.views.fields.showFieldError(form, name, touched.has(name) ? input.errors[name] || "" : "");
@@ -79,8 +83,9 @@
       if (!input.valid) return showNothing(Object.values(input.errors)[0]);
       if (!profile) return showNothing("Add your monthly income and spending in step 1 to see the chance your money lasts.");
 
-      // what the plan starts from and saves: step 1's net worth and what's left over each month
-      const plan = { ...input.values, netWorth: profile.netWorth, monthlySaving: Math.max(0, profile.monthlyCashFlow) };
+      // what the plan starts from and saves: the same money for goals as steps 2 and 3 (a negative
+      // amount counts as $0), and what's left over each month
+      const plan = { ...input.values, netWorth: wealth, monthlySaving: Math.max(0, profile.monthlyCashFlow) };
       const key = JSON.stringify(plan);
       if (key === shownKey) return;   // nothing the plan uses has changed
       shownKey = key;
@@ -169,9 +174,18 @@
       }
     }
 
+    /* Server calls run one after another, in the order they were made, so a save still on its way
+       can't reach the server after the clear Start over sends (and bring the answers back). */
+    let calls = Promise.resolve();
+    function inOrder(call) {
+      const next = calls.then(call);
+      calls = next.catch(() => {});
+      return next;
+    }
+
     async function save(values, key) {
       try {
-        await api.save(values);
+        await inOrder(() => api.save(values));
         savedKey = key;
         view.showSaveStatus("Your retirement plan is saved.");
       } catch (error) {
@@ -181,7 +195,7 @@
 
     async function clearSaved() {
       try {
-        await api.clear();
+        await inOrder(() => api.clear());
         savedKey = null;
         view.showSaveStatus("");
       } catch (error) {
@@ -223,7 +237,7 @@
       clearTimeout(saveTimer);
       if (!api) return;
       try {
-        await api.clear();
+        await inOrder(() => api.clear());   // after any save that's still on its way
       } catch (error) {
         view.showSaveStatus(`Your saved retirement plan couldn't be cleared. ${error.message}`, true);
       }

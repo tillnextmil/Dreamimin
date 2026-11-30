@@ -54,7 +54,7 @@
     const goal = goals.refresh(profile, wealth);
     const latestIncome = funds && funds.latestIncome ? funds.latestIncome.amount : null;
     odds.show({ profile, goals: goals.all(), selected: goal, fundsReady, wealth, latestIncome });
-    retirement.refresh(profile);   // starts from step 1's net worth and what's left over each month
+    retirement.refresh(profile, wealth);   // starts from the same money as the goals, and saves what's left over each month
     notify("plan:update", { profile, goal, goalCount: goals.count() });
   }
 

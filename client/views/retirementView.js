@@ -58,15 +58,16 @@
     result.setAttribute("aria-busy", "true");
   }
 
-  /* "Starts from your net worth of $12,000 and saves the $1,600 a month you have left over until you retire at 65." */
+  /* "Starts from the $8,000 your goals start from, and saves the $1,300 a month you have left over until
+     you retire at 65." netWorth is the money for goals: the available funds, or the net worth when
+     they're empty, minus the emergency fund. */
   function startText({ netWorth, monthlySaving, currentAge, retirementAge }) {
     const saving = monthlySaving > 0 && retirementAge > currentAge;
     if (netWorth <= 0 && !saving) {
-      return "There's no money to take out yet: add your net worth in step 1, or what you save each month, to see a real chance.";
+      return "There's no money to take out yet: nothing is left for your goals after your emergency fund, and nothing is left over each month. Add your savings or income in step 1 to see a real chance.";
     }
-    const start = netWorth > 0 ? `Starts from your net worth of ${format.money(netWorth)}`
-      : netWorth < 0 ? "Starts from $0, since your net worth in step 1 is below zero"
-      : "Starts from $0 of savings";
+    const start = netWorth > 0 ? `Starts from the ${format.money(netWorth)} your goals start from`
+      : "Starts from $0, since nothing is left for your goals after your emergency fund";
     if (retirementAge === currentAge) return `${start}, and you retire this year.`;
     if (!saving) return `${start}. You aren't saving anything each month, so only that grows until you retire at ${retirementAge}.`;
     return `${start}, and saves the ${format.money(monthlySaving)} a month you have left over until you retire at ${retirementAge}.`;

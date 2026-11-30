@@ -426,8 +426,8 @@
     `RetirementPlan.validateChoices`, the same messages as the page;
     `riskLevel` is optional and keeps its saved value (3, Balanced, at
     first). Before the first `PUT`, and after a `DELETE`, every field but
-    `riskLevel` is `null`. Net worth and monthly saving aren't part of
-    it: the page takes them from the profile.
+    `riskLevel` is `null`. The money it starts from and the monthly
+    saving aren't part of it: the page takes them from step 1 (see 15).
 
     Goal: `{ "id": 3, "name": "Car", "targetAmount": 12000,
     "targetDate": "2028-06-01", "priority": 4, "minAcceptableAmount":
@@ -742,18 +742,22 @@
     `risk_level`, one row per profile, added the first time the user
     saves it and removed by Start over (`/api/retirement`, see 12). Its
     checks repeat the validation above, so a bad row can't be saved even
-    by a bug in a route. Net worth and monthly saving come from the
-    profile.
+    by a bug in a route. The starting money and the monthly saving come
+    from step 1, so they aren't stored here.
 
     On the page. Step 4, Your retirement, asks for the user's age, the
     age they want to retire at, what they'll take out each year and the
     age the money should last to, plus how to invest (1 · Cautious to
     5 · Aggressive, Balanced at first). An empty field says what to enter
     ("Enter your age."); other messages are RetirementPlan's, shown under
-    a field once it has been left. The plan starts from step 1's net
-    worth (a negative one counts as $0) and saves step 1's monthly cash
-    flow (none when it is negative) until the retirement age; the card
-    says so in words. 250 ms after the last change the plan is worked
+    a field once it has been left. The plan starts from the money for
+    goals (see 5), the same money steps 2 and 3 start from (a negative
+    amount counts as $0), and saves step 1's monthly cash flow (none when
+    it is negative) until the retirement age; the card says so in words.
+    Retirement is worked out on its own: it counts the same money and
+    monthly saving as the goals, as if all of it went to retirement, so
+    it shows retirement by itself, not what's left after paying for the
+    goals. The page says so above the fields and in the footnote. 250 ms after the last change the plan is worked
     out in a Web Worker (`src/retirement.worker.js`, on the page when the
     browser blocks workers), and the card shows the chance in a ring with
     its verdict ("Every withdrawal is paid in 77% of 4,000 simulated
