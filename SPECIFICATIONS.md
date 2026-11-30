@@ -542,8 +542,9 @@
     one). Both `POST /api/plans` and `GET /api/plans/latest` are built.
 
     Storage. Each item is a row in the SQLite database, in the tables of
-    our ER diagram (`docs/er-diagram.drawio`): `profile`,
-    `risk_preference`, `goal`, `available_funds`, `expense`,
+    our ER diagram (`docs/er-diagram.drawio`, drawn in
+    `docs/er-diagram.png`): `profile`, `risk_preference`,
+    `retirement_plan` (see 15), `goal`, `available_funds`, `expense`,
     `funds_event`, `investment_portfolio`, `plan_result`, `goal_result`
     (one row per goal per plan, with `p_full`, `p_partial` and
     `verdict`) and `plan_year` (one row per year and portfolio of a
