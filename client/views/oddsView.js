@@ -41,10 +41,14 @@
     return text;
   }
 
-  function showEmpty(text) {
+  /* text says what's missing; step is where to fix it, "money" (step 1) or "goal" (step 2) */
+  function showEmpty(text, step = "money") {
     $("odds-empty").hidden = false;
     $("odds-result").hidden = true;
     $("odds-empty-text").textContent = text;
+    const link = $("odds-empty-link");
+    link.href = `#${step}`;
+    link.textContent = step === "goal" ? "Go to step 2" : "Go to step 1";
     $("odds-announce").textContent = "";
   }
 

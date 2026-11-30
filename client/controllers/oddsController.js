@@ -51,7 +51,8 @@
       worker = null;
     }
 
-    function clear(text) {
+    /* step is where the user can fix what's missing: "money" (step 1) or "goal" (step 2) */
+    function clear(text, step = "money") {
       stopPlanner();
       upgrade.job = null;
       view.showUpgradeChoices(null);
@@ -60,7 +61,7 @@
       lastChance = chanceBefore = null;
       resetWhatIf(null);
       showImpact("");
-      view.showEmpty(text);
+      view.showEmpty(text, step);
       notify("plan:empty");
     }
 
@@ -184,13 +185,13 @@
       goalName = selected ? selected.name : "";
       if (!profile && !goals.length) return clear(NO_GOALS);
       if (!profile) return clear("Add your monthly income and spending in step 1 to see your chances.");
-      if (!goals.length) return clear("Add a goal in step 2 to see your chances of reaching it if you invest.");
+      if (!goals.length) return clear("Add a goal in step 2 to see your chances of reaching it if you invest.", "goal");
       if (!fundsReady) return clear("Fix your available funds to see your chances.");
 
       const today = new Date();
       const { planned, left } = GoalList.forPlanner(goals, today);
       if (!planned.length) {
-        return clear(`None of your goals can be planned. In step 2, give each one a date after today and within ${GoalList.MAX_YEARS} years.`);
+        return clear(`None of your goals can be planned. In step 2, give each one a date after today and within ${GoalList.MAX_YEARS} years.`, "goal");
       }
 
       const job = { netWorth: wealth, monthlySaving: profile.monthlyCashFlow, maxRiskLevel: preference.maxRiskLevel, goals: planned.map(plannerGoal) };
