@@ -432,6 +432,6 @@
     showEmpty, showWorking, showTraining, showTrainingError, showPlan, showSaved,
     showTimeline, clearTimeline, setWhatIfRange, showWhatIfValue, showWhatIf, showWhatIfWorking, 
     showPortfolios, showRisk, readRisk, showRiskStatus, showUpgrade, readUpgrade, showUpgradeChoices,
-    showUpgradeError, showUpgradeStatus, resetUpgrade,
+    showUpgradeError, showUpgradeStatus, resetUpgrade, showChanges,
   };
 })(window.Dreamimin);
