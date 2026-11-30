@@ -19,9 +19,12 @@
   const DEBOUNCE_MS = 200;   // wait for typing to pause before comparing
 
   /* Sends { task: "compare", job } to a worker of its own and calls onDone(levels), or null when it
-     failed. Without a worker (browsers block them on file:// pages) it runs on the page. */
+     failed. Without a worker (browsers block them on file:// pages) it runs on the page. A new job
+     while the worker is still comparing an old one stops that worker and starts a fresh one, so the
+     old answer can't arrive and be shown for the new job. */
   function workerCompare() {
     let worker;
+    let busy = false;
     const onPage = (job, onDone) => setTimeout(() => {
       try {
         onDone(global.MultiGoalPlanner.compareRiskLevels(job));
@@ -31,6 +34,10 @@
       }
     });
     return (job, onDone) => {
+      if (worker && busy) {
+        worker.terminate();
+        worker = undefined;
+      }
       if (worker === undefined) {
         try {
           worker = new Worker("src/planner.worker.js");
@@ -39,9 +46,14 @@
         }
       }
       if (!worker) return onPage(job, onDone);
-      worker.onmessage = (ev) => onDone(ev.data.levels);
+      busy = true;
+      worker.onmessage = (ev) => {
+        busy = false;
+        onDone(ev.data.levels);
+      };
       worker.onerror = (ev) => {
         ev.preventDefault();
+        busy = false;
         worker.terminate();
         worker = null;
         onPage(job, onDone);
@@ -146,7 +158,10 @@
       }
       previewing = null;
       confirmed = next.maxRiskLevel;
-      await choose(next);   // shows whether it saved, and plans again
+      render();   // closes the preview
+      const saving = choose(next);   // uses the level right away (redrawing this table), then saves it
+      view.focusLevel(next.maxRiskLevel);   // Use is gone with the preview, so focus the level just chosen
+      await saving;   // shows whether it saved, and plans again
       if (confirmed === next.maxRiskLevel) view.showStatus(`Your highest risk level is now ${next.maxRiskLevel}. Your chances are being worked out again.`);
     }
 

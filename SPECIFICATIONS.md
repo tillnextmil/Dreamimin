@@ -910,7 +910,12 @@
     Level 5 · Aggressive, the current one marked "Yours"), a row per
     goal with its chance, coloured by its verdict, and a last row with
     how many goals are Realistic. It is the DP estimate, so no training,
-    and can differ a little from the trained chances. Pressing a level
+    and can differ a little from the trained chances. The help under the
+    title also says that a level is the most risk the plan may take, so
+    a higher level can show a lower chance for a goal (the plan gives up
+    a sure part of it for a better shot at all of it). Each level's
+    button is named by what it shows, after a "Preview" only screen
+    readers hear (WCAG 2.5.3). Pressing a level
     previews it below the table, for example "Level 3 · Balanced.
     Compared with your level 5: 1 of 2 goals realistic, the same as
     now." with each goal's chance before and after and the change in
@@ -919,7 +924,11 @@
     risk choice (`PUT /api/risk-preference`, the same as the picker, see
     17), the picker and "Yours" move to it, a line says "Your highest
     risk level is now 3. Your chances are being worked out again.", and
-    the plan trains again. Cancel closes the preview. On a narrow screen
+    the plan trains again; the focus moves to the chosen level's button.
+    Cancel closes the preview and puts the focus back on that level's
+    button. A change to the money or the goals while a comparison is
+    still running stops that worker, so its answer is never shown for
+    the new plan. On a narrow screen
     the table scrolls sideways with the goal names kept in view. Start
     over, or a plan with nothing to plan, hides the section. The view
     (`client/views/riskCompareView.js`) only draws; the controller

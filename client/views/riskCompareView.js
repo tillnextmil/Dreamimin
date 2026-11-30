@@ -43,6 +43,11 @@
     table.classList.remove("is-working");
     table.removeAttribute("aria-busy");
 
+    // redrawing replaces the level buttons, so remember which one had the focus and give it back
+    const active = document.activeElement;
+    const focused = active && active.closest ? active.closest("#compare-head .levels__level") : null;
+    const keepFocus = focused ? Number(focused.dataset.level) : null;
+
     const head = $("compare-head");
     head.replaceChildren(text("th", "levels__corner", "Goal"));
     head.firstChild.scope = "col";
@@ -55,8 +60,10 @@
       button.className = "levels__level";
       button.dataset.level = String(col.maxRiskLevel);
       button.setAttribute("aria-pressed", String(col.maxRiskLevel === previewing));
-      button.setAttribute("aria-label", `Preview level ${col.maxRiskLevel}, ${col.name}${col.isCurrent ? ", your current level" : ""}`);
+      // the name is what the button shows, after a "Preview" only screen readers hear, so it
+      // includes the visible text (WCAG 2.5.3)
       button.append(
+        text("span", "sr-only", "Preview "),
         text("span", "levels__num", `Level ${col.maxRiskLevel}`),
         text("span", "levels__name", col.name),
       );
@@ -64,6 +71,7 @@
       th.append(button);
       head.append(th);
     }
+    if (keepFocus !== null) focusLevel(keepFocus);
 
     const body = $("compare-body");
     body.replaceChildren();

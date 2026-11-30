@@ -82,6 +82,8 @@ test("confirming saves the previewed level as a RiskPreference", async () => {
   expect(saved[0]).toBeInstanceOf(RiskPreference);
   expect(saved[0]).toEqual(new RiskPreference({ maxRiskLevel: 2, esg: true }));
   expect(view.last("showStatus")[1]).toBe("Your highest risk level is now 2. Your chances are being worked out again.");
+  expect(view.last("showPreview")[1]).toBeNull();
+  expect(view.last("focusLevel")[1]).toBe(2);   // Use is gone, so the focus goes to the chosen level
 });
 
 // edge case: the "is now" line goes when the level is changed somewhere else afterwards
@@ -115,6 +117,49 @@ test("compares again when the job changes and ignores a stale answer", () => {
   expect(jobs).toHaveLength(2);
   answerAll();
   expect(view.calls.filter((c) => c[0] === "showComparison")).toHaveLength(1);
+});
+
+/* a fake Worker for the default compare task: records each worker made and whether it was stopped */
+function withFakeWorkers(fn) {
+  const workers = [];
+  global.Worker = class {
+    constructor() { this.posted = []; this.terminated = false; workers.push(this); }
+    postMessage(message) { this.posted.push(message); }
+    terminate() { this.terminated = true; }
+  };
+  try {
+    const view = fakeView();
+    const controller = create({ view, choose: async () => {}, wait: (f) => { f(); return 0; }, stopWait: () => {} });
+    fn({ view, controller, workers });
+  } finally {
+    delete global.Worker;
+  }
+}
+
+// edge case: a new job while the worker is still comparing the old one stops that worker,
+// so the old answer can't be shown for the new job
+test("a new job stops the worker still comparing the old one", () => {
+  withFakeWorkers(({ view, controller, workers }) => {
+    controller.show(args());
+    controller.show({ ...args(), job: { ...JOB, monthlySaving: 900 } });
+    expect(workers).toHaveLength(2);
+    expect(workers[0].terminated).toBe(true);
+    expect(workers[1].posted[0]).toMatchObject({ task: "compare", job: { monthlySaving: 900 } });
+    workers[1].onmessage({ data: { levels: LEVELS } });
+    expect(view.calls.filter((c) => c[0] === "showComparison")).toHaveLength(1);
+  });
+});
+
+// normal case: once the worker has answered, the next job reuses it
+test("reuses the worker once it has answered", () => {
+  withFakeWorkers(({ controller, workers }) => {
+    controller.show(args());
+    workers[0].onmessage({ data: { levels: LEVELS } });
+    controller.show({ ...args(), job: { ...JOB, monthlySaving: 900 } });
+    expect(workers).toHaveLength(1);
+    expect(workers[0].terminated).toBe(false);
+    expect(workers[0].posted).toHaveLength(2);
+  });
 });
 
 // edge case: Cancel closes the preview and puts the focus back on that level
