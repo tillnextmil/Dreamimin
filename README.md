@@ -45,6 +45,26 @@ npm test
 CI runs the same `npm test` on every push and pull request, so a local
 pass means a CI pass.
 
+### End-to-end and accessibility tests
+
+```bash
+npx playwright install chromium   # once, to download the test browser
+npm run test:e2e
+```
+
+[Playwright](https://playwright.dev/) runs the main flows in a real
+browser against the real server: entering money and spending and finding
+it again after a reload, adding, editing and deleting a goal, seeing the
+chance of each goal, and Start over (`e2e/flows.spec.js`). The
+accessibility tests (`e2e/accessibility.spec.js`) check every step with
+[axe](https://github.com/dequelabs/axe-core) for WCAG 2.1 A and AA
+problems (labels, contrast, names), on a desktop and a phone screen, and
+use the step bar, the goal form and the delete dialog with the keyboard
+alone. The tests start their own server on port 3200 with a new database
+file, so they never touch `data/`. CI runs them as the `e2e` job on every
+push and pull request; when one fails, its report and a trace are saved
+as the run's `playwright-report` artifact.
+
 ## Project layout
 
 ```

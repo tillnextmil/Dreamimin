@@ -10,3 +10,6 @@ __pycache__/
 .pytest_cache/
 # local settings, not part of the project
 .claude/
+# Playwright's results and reports (npm run test:e2e)
+test-results/
+playwright-report/
