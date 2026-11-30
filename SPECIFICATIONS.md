@@ -400,7 +400,6 @@
     | POST | `/api/funds-events` | Records income (raises the funds) or a loss (lowers them) | 201 FundsEvent |
     | PUT | `/api/funds-events/:id` | Edits one; the funds change by the difference | 200 FundsEvent |
     | DELETE | `/api/funds-events/:id` | Removes one and undoes its change to the funds | 204 |
-    | GET | `/api/portfolios` | The five portfolios, lowest risk first (see 10) | 200 Portfolio[] |
     | POST | `/api/plans` | Saves a plan the planner worked out | 201 Plan |
     | GET | `/api/plans/latest` | The plan saved most recently | 200 Plan |
 
@@ -488,8 +487,10 @@
     rules and messages as an Expense. `kind` in `GET` keeps one kind. An
     unknown id is a 404 ("No income or loss with that id.").
 
-    Portfolio: `{ "id": 3, "riskLevel": 3, "name": "Balanced",
-    "expectedReturn": 0.037, "volatility": 0.115 }`, read only.
+    Portfolios have no route: the five are rows of `investment_portfolio`,
+    added when the database is created (`server/db.js`) so saved plans
+    can point to them, and the page takes the same five from
+    InvestmentPortfolio (see 10).
 
     Plan: the planner runs on the page (in a Web Worker, see 7), and the
     page saves each finished plan so it can be shown again without
