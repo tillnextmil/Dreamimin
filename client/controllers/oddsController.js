@@ -29,8 +29,10 @@
      showImpact(text) shows on step 1 how recorded spending changed the chance;
      savePlan(body) saves a finished plan (POST /api/plans) and returns a promise, or is null when
      there is no server to save to; riskApi is a RiskApi (HttpRiskApi), or null without a server;
-     raiseGoal(goalId, targetAmount) saves a goal's new amount and returns a promise */
-  function createOddsController({ notify, showImpact, savePlan = null, riskApi = null, raiseGoal }) {
+     raiseGoal(goalId, targetAmount) saves a goal's new amount and returns a promise;
+     onJob({ job, planned, preference }) gets the planner's job each time it is worked out (null
+     when there is nothing to plan), for the risk level comparison */
+  function createOddsController({ notify, showImpact, savePlan = null, riskApi = null, raiseGoal, onJob = () => {} }) {
     /* the planner gives the same result for the same job, so finished plans are kept per job */
     const plans = new Map();
     let worker = null, runId = 0, debounce = null, currentKey = null;
@@ -53,6 +55,7 @@
       stopPlanner();
       upgrade.job = null;
       view.showUpgradeChoices(null);
+      onJob(null);
       currentKey = shownLook = plan = null;
       lastChance = chanceBefore = null;
       resetWhatIf(null);
@@ -193,6 +196,7 @@
       const job = { netWorth: wealth, monthlySaving: profile.monthlyCashFlow, maxRiskLevel: preference.maxRiskLevel, goals: planned.map(plannerGoal) };
       const key = JSON.stringify(job);
       const next = { goals: planned, left, wealth, keepsFund: profile.emergencyFund > 0, monthly: profile.monthlyCashFlow, today, selectedId: selected ? selected.id : null };
+      onJob({ job, planned, preference });
       const look = JSON.stringify([key, planned.map((g) => [g.name, g.targetDate]), left, next.keepsFund, next.selectedId, preference.esg]);
       if (look === shownLook) return;   // nothing on the page would change
       const fresh = plan === null;
@@ -455,7 +459,7 @@
     }
 
     view.showPortfolios(preference.describePortfolios());
-    return { show, spendingChanged, reset, loadRisk };
+    return { show, spendingChanged, reset, loadRisk, chooseRisk: choose };
   }
 
   D.controllers = D.controllers || {};

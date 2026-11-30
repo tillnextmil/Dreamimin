@@ -38,9 +38,14 @@
       item.className = "goal-item" + (selected ? " is-selected" : "");
       item.dataset.goalId = row.id;
 
-      // the main area selects the goal for the goal check and step 3
-      const select = button("select", "", `Check ${row.name}`, "goal-item__select");
+      // the main area selects the goal for the goal check and step 3. Its name is what it shows,
+      // after a "Check" only screen readers hear, so the name includes the visible text (WCAG 2.5.3)
+      const select = button("select", "", null, "goal-item__select");
       select.setAttribute("aria-pressed", String(selected));
+      const verb = document.createElement("span");
+      verb.className = "sr-only";
+      verb.textContent = "Check ";
+      select.append(verb);
       const name = document.createElement("span");
       name.className = "goal-item__name";
       name.textContent = row.name;

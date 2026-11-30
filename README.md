@@ -46,6 +46,26 @@ npm test
 CI runs the same `npm test` on every push and pull request, so a local
 pass means a CI pass.
 
+### End-to-end and accessibility tests
+
+```bash
+npx playwright install chromium   # once, to download the test browser
+npm run test:e2e
+```
+
+[Playwright](https://playwright.dev/) runs the main flows in a real
+browser against the real server: entering money and spending and finding
+it again after a reload, adding, editing and deleting a goal, seeing the
+chance of each goal, and Start over (`e2e/flows.spec.js`). The
+accessibility tests (`e2e/accessibility.spec.js`) check every step with
+[axe](https://github.com/dequelabs/axe-core) for WCAG 2.1 A and AA
+problems (labels, contrast, names), on a desktop and a phone screen, and
+use the step bar, the goal form and the delete dialog with the keyboard
+alone. The tests start their own server on port 3200 with a new database
+file, so they never touch `data/`. CI runs them as the `e2e` job on every
+push and pull request; when one fails, its report and a trace are saved
+as the run's `playwright-report` artifact.
+
 ## Project layout
 
 ```
@@ -104,6 +124,7 @@ the in-memory one.
 | MultiGoalPlanner | `src/multiGoalPlanner.js` | Plans every goal together: which to fund in full, in part or skip, and how to invest, checked against a DP benchmark; compares the five risk levels and what-if changes |
 | MultiGoalPlan | `src/multiGoalPlan.js` | That plan's result: each goal's chance and verdict, utility against the benchmark, risk level each year as stages; step 3 shows it |
 | GoalProbability | `src/goalProbability.js` | A chance from 0 to 1, its verdict and its percent |
+| RiskComparison | `src/riskComparison.js` | Every goal's chance at each of the five risk levels side by side; previews a level against the current one and gives the RiskPreference to save (step 3) |
 | InvestmentPortfolio | `src/investmentPortfolio.js` | The five portfolios, low to high risk: expected return and volatility |
 | RetirementPlan | `src/retirementPlan.js` | Yearly withdrawals from the retirement age on, and the chance the money lasts to a chosen age; `summary()` is everything step 4 shows, worked out in `src/retirement.worker.js` |
 | AvailableFunds | `src/availableFunds.js` | The funds available for the goal, lowered by recorded spending; adds the spending up by category for the step 1 chart (drawn by `client/views/pieChart.js`) |

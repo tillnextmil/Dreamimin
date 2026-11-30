@@ -37,7 +37,10 @@
     showImpact: D.views.money.showSpendingImpact,
     savePlan: planApi && ((body) => planApi.save(body)), riskApi,
     raiseGoal: (id, amount) => goals.raiseTarget(id, amount),
+    onJob: (args) => riskCompare.show(args),
   });
+  /* the five risk levels side by side; a confirmed level is saved like the risk picker's choice */
+  const riskCompare = D.controllers.riskCompare({ view: D.views.riskCompare, choose: (preference) => odds.chooseRisk(preference) });
   const money = D.controllers.money({ form, api: moneyApi, onChange: update, onSpendingChanged: odds.spendingChanged });
   const goals = D.controllers.goals({ form, api, onChange: update });
   const retirement = D.controllers.retirement({ form, api: retirementApi, notify });
