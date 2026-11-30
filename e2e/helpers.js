@@ -18,6 +18,7 @@ async function resetData(request) {
   }
   expect((await request.delete("/api/funds")).status()).toBe(204);
   expect((await request.delete("/api/profile")).status()).toBe(204);
+  expect((await request.delete("/api/retirement")).status()).toBe(204);
   expect((await request.put("/api/risk-preference", { data: { maxRiskLevel: 5, esg: false } })).ok()).toBe(true);
 }
 
@@ -53,4 +54,9 @@ async function settled(page) {
   }
 }
 
-module.exports = { monthsFromNow, resetData, saveProfile, addGoal, openStep, settled };
+/* step 4's answers: 35 now, retiring at 65 and taking out $40,000 a year until 95 */
+async function saveRetirement(request, choices = { currentAge: 35, retirementAge: 65, lastsToAge: 95, yearlyWithdrawal: 40000, riskLevel: 3 }) {
+  expect((await request.put("/api/retirement", { data: choices })).ok()).toBe(true);
+}
+
+module.exports = { monthsFromNow, resetData, saveProfile, addGoal, openStep, settled, saveRetirement };

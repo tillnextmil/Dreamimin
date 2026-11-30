@@ -4,7 +4,7 @@
 // Author: Aiyan Tong
 
 const { test, expect } = require("@playwright/test");
-const { monthsFromNow, resetData, saveProfile, addGoal, openStep } = require("./helpers");
+const { monthsFromNow, resetData, saveProfile, addGoal, openStep, saveRetirement } = require("./helpers");
 
 test.beforeEach(async ({ request }) => {
   await resetData(request);
@@ -107,6 +107,7 @@ test("step 3: says what's missing before there is a goal", async ({ page, reques
 test("Start over asks first, then clears everything", async ({ page, request }) => {
   await saveProfile(request);
   await addGoal(request, { name: "Car", targetAmount: 12000, targetDate: monthsFromNow(30) });
+  await saveRetirement(request);
   await page.goto("/");
   await expect(page.getByLabel("Monthly income")).toHaveValue("4,800");
 
@@ -119,4 +120,46 @@ test("Start over asks first, then clears everything", async ({ page, request }) 
   await expect(page.getByLabel("Monthly income")).toHaveValue("");
   await expect.poll(async () => (await (await request.get("/api/goals")).json()).length).toBe(0);
   await expect.poll(async () => (await (await request.get("/api/profile")).json()).income).toBeNull();
+  await expect.poll(async () => (await (await request.get("/api/retirement")).json()).currentAge).toBeNull();
+});
+
+// normal case: step 4 works out whether the money lasts, saves the answers, and has them again after a reload
+test("step 4: see whether the money lasts, and find the answers again after a reload", async ({ page, request }) => {
+  await saveProfile(request);
+  await openStep(page, "retirement");
+  await page.getByLabel("Your age").fill("35");
+  await page.getByLabel("Retire at age").fill("65");
+  await page.getByLabel("Take out each year").fill("40000");
+  await page.getByLabel("Money should last to age").fill("95");
+
+  await expect(page.locator("#retirement-chance .chance__num")).toHaveText(/^(<1|>99|\d{1,3})%$/, { timeout: 30_000 });
+  await expect(page.locator("#retirement-verdict")).toHaveText(/^(Realistic|Within reach|A stretch|Not realistic yet)$/);
+  await expect(page.locator("#retirement-levels li")).toHaveCount(5);
+  await expect(page.locator("#retirement-save-status")).toHaveText("Your retirement plan is saved.");
+  await expect.poll(async () => (await (await request.get("/api/retirement")).json()).lastsToAge).toBe(95);
+
+  await page.reload();
+  await expect(page.getByLabel("Take out each year")).toHaveValue("40,000");
+  await expect(page.locator("#retirement-chance .chance__num")).toHaveText(/%$/, { timeout: 30_000 });
+});
+
+// edge case: step 4 starts from the same money as the goals, so a fund that keeps all the savings leaves $0
+test("step 4: starts from the same money as the goals", async ({ page, request }) => {
+  await saveProfile(request, { income: 4800, expenses: 3500, netWorth: 50000, emergencyFund: 50000 });
+  await saveRetirement(request);
+  await openStep(page, "retirement");
+  await expect(page.locator("#retirement-start")).toContainText("Starts from $0", { timeout: 30_000 });
+});
+
+// wrong case: money that has to last to an age before retiring is explained, and nothing is worked out
+test("step 4: an age that doesn't fit is explained", async ({ page, request }) => {
+  await saveProfile(request);
+  await openStep(page, "retirement");
+  await page.getByLabel("Your age").fill("35");
+  await page.getByLabel("Retire at age").fill("65");
+  await page.getByLabel("Take out each year").fill("40000");
+  await page.getByLabel("Money should last to age").fill("60");
+  await page.getByLabel("Money should last to age").blur();
+  await expect(page.locator("#lastsToAge-error")).toHaveText("The money must last to an age after the retirement age.");
+  await expect(page.locator("#retirement-result")).toBeHidden();
 });
