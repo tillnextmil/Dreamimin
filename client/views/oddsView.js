@@ -80,7 +80,7 @@
       item.dataset.goalId = goal.id;
       const body = document.createElement("div");
       body.className = "chance__body";
-      const meta = `${format.money(goal.targetAmount)} by ${format.monthYear(FinancialGoal.parseDate(goal.targetDate))} · Importance ${goal.priority} of 5`;
+      const meta = `${format.money(goal.targetAmount)} by ${format.monthYear(FinancialGoal.parseDate(goal.targetDate))} · ${format.importance(goal.priority)} importance`;
       body.append(
         text("p", "chance__name", goal.name),
         text("p", "chance__meta", meta),
@@ -201,13 +201,13 @@
 
     lastChances = new Map(result.goals.map((r) => [String(r.goalId), r.chance.value]));
 
-    // when every goal already shows 100%, more risk can't raise any of them; say so by the risk
-    // choice, so a level that changes nothing isn't read as the choice not working
+    // when every goal already shows 100%, more risk can't raise any of them; say so above the risk
+    // levels, so a level that changes nothing isn't read as the choice not working
     const allSure = result.goals.length > 0 && !$("chance-list").querySelector(".chance--left") &&
       result.goals.every((r) => percent(r.chance.value) === "100%");
     $("risk-note").hidden = !allSure;
     $("risk-note").textContent = allSure
-      ? "Every goal is already at 100%, so more risk can't raise them. Compare the levels below to see what a lower level would change."
+      ? "Every goal is already at 100%, so more risk can't raise them. The table shows what a lower level would change."
       : "";
 
     const realistic = result.realisticCount();
@@ -375,13 +375,9 @@
     for (const line of lines) box.append(text("li", "", line));
   }
 
-  /* the risk level picker (levels: [{ value, label }]) and the ESG box, set to the preference */
-  function showRisk(levels, { maxRiskLevel, esg }) {
-    const select = $("riskLevel");
-    if (select.options.length !== levels.length) {
-      select.replaceChildren(...levels.map(({ value, label }) => new Option(label, String(value))));
-    }
-    select.value = String(maxRiskLevel);
+  /* the ESG box, set to the preference; the risk level itself is chosen in the five-level table
+     (riskCompareView.js), which marks it "Yours" */
+  function showRisk({ esg }) {
     $("riskEsg").checked = esg;
   }
 
@@ -434,8 +430,8 @@
   /* marks the amount as the user's own once they type in it, so the latest income no longer fills it */
   $("upgradeAmount").addEventListener("input", (event) => { event.target.dataset.typed = event.target.value ? "1" : ""; });
 
-  /* what the user chose: { maxRiskLevel, esg } */
-  const readRisk = () => ({ maxRiskLevel: Number($("riskLevel").value), esg: $("riskEsg").checked });
+  /* whether the ESG box is ticked */
+  const readEsg = () => $("riskEsg").checked;
 
   /* whether the risk choice is saved: a quiet line, or a red one when saving or loading failed */
   function showRiskStatus(message, isError = false) {
@@ -447,7 +443,7 @@
   D.views.odds = {
     showEmpty, showWorking, showTraining, showTrainingError, showPlan, showSaved,
     showTimeline, clearTimeline, setWhatIfRange, showWhatIfValue, showWhatIf, showWhatIfWorking, 
-    showPortfolios, showRisk, readRisk, showRiskStatus, showUpgrade, readUpgrade, showUpgradeChoices,
+    showPortfolios, showRisk, readEsg, showRiskStatus, showUpgrade, readUpgrade, showUpgradeChoices,
     showUpgradeError, showUpgradeStatus, resetUpgrade, showChanges,
   };
 })(window.Dreamimin);

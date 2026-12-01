@@ -272,10 +272,11 @@
     changed after it is created, and today is a valid date.
 
     On the page, step 1 has an optional Available funds field and, below
-    it, a form to record spending (amount, date, category, note; the
+    it, an Add spending form (amount, date, category, note; the
     category is Other unless chosen, and stays as chosen for the next
-    one) with a list of what has been recorded, each with its category
-    and a Remove button. Remove asks "Remove this spending?" in a dialog
+    one). Once there is any spending, a "Your spending" section under the
+    form shows the chart and a list of what has been added, each with
+    its category and a Remove button. Remove asks "Remove this spending?" in a dialog
     first, naming the amount, date, category and note ("$86.00, November
     18, 2026 · Food · Dinner out."): Remove spending goes ahead and puts
     the amount back in the funds, while Keep it, Escape or a click
@@ -288,16 +289,17 @@
     edit as an Expense and changes the funds by the difference
     (`editSpending`), so an edit that spends more than the funds says
     "That's more than your available funds." and changes nothing; the
-    spending keeps its place in the list by date. Once there is any
-    spending, filters above the list keep only one category ("All
-    categories" by default), a date range (From and To, both included)
-    and notes containing some text, with the rules of `findSpending`; a
+    spending keeps its place in the list by date. A Filter button above
+    the list opens filters that keep only one category (Show category,
+    "All categories" by default), a date range (From date and To date,
+    both included) and notes containing some text (Search notes), with
+    the rules of `findSpending`; closing the filters clears them; a
     date that isn't real or an end before the start shows its message
     and lists nothing, and when the filters hide some spending a line
     says "Showing 2 of 5." (or "No spending matches these filters."). The
     filters only change the list: the funds, the chart and the chances
     always count all the spending. 
-    Below the spending, an Income or loss form records money that comes
+    Below the spending, an "Add income or a loss" form records money that comes
     in or goes out outside the usual month (type Income or Loss, amount,
     date, today unless chosen, and an optional note), checked as a
     FundsEvent. Income raises the funds and a loss lowers them; a loss
@@ -406,9 +408,9 @@
     value, so `{ "esg": true }` changes only the ESG choice. The plan only uses
     portfolios with a risk level up to `maxRiskLevel`, a whole number
     from 1 to 5 ("Choose a risk level from 1 to 5."); it starts at 5, so
-    every portfolio can be used, as in the MVP. The page's picker (see 17)
-    saves a new choice straight away; comparing the five levels before
-    choosing one is the risk comparison (see 20).
+    every portfolio can be used, as in the MVP. On the page a level is
+    chosen in the five-level table, after comparing them (see 20), and
+    the ESG box (see 17) saves its choice straight away.
 
     Goal: `{ "id": 3, "name": "Car", "targetAmount": 12000,
     "targetDate": "2028-06-01", "priority": 4, "minAcceptableAmount":
@@ -532,12 +534,17 @@
     the API, so a bad value can't be saved even by a bug in a route.
 
 13. Multiple goals (page). Step 2, Your goals, lists every goal and has
-    a form under the list for adding one. A goal is added with a name,
-    an amount, a date, a priority (3 unless chosen) and, optionally, the
+    a form above the list for adding one. While there are no goals the
+    form is open; once there are, it folds away behind a New goal button
+    (Cancel folds it again, and after adding a goal it stays open for the
+    next one). A goal is added with a name, an amount, a date, an
+    importance (Highest, High, Medium, Low or Lowest, saved as the
+    priority 5 to 1; Medium unless chosen) and, optionally, the
     smallest amount the user would accept; Add goal (or Enter in a field)
     saves it if every field is valid (see 2), and otherwise shows each
     field's error and puts the cursor on the first one. Each goal in the
-    list shows its name, amount and date, its priority, the smallest
+    list shows its name, amount and date, its importance in words ("High
+    importance"), the smallest
     amount when there is one, the saving it needs each month, and, once
     income and spending are valid, whether it is on track (see 5). A goal
     whose date has passed says "Date has passed" and can be edited to a
@@ -816,9 +823,9 @@
     front when ESG is on, and `describePortfolios()` each portfolio in words
     the same way.
 
-    On the page, step 3 starts with "Highest risk you're comfortable
-    with" (1 · Cautious up to 5 · Aggressive (all five)) and an "Only ESG
-    funds" box. A change is saved straight away (`PUT
+    On the page, the level is chosen in "Choose your risk", the
+    five-level table under the goal cards (see 20), which has an "Only
+    ESG funds" box above it. A change is saved straight away (`PUT
     /api/risk-preference`, through `client/api/riskApi.js`) and loaded
     again when the page opens; a quiet line says "Your risk choice is
     saved.", or, in red, that it couldn't be saved or loaded. A new level
@@ -905,12 +912,12 @@
     outside 1 to 5 is rejected with RiskPreference's message ("Choose a
     risk level from 1 to 5.").
 
-    On the page, step 3 has "Compare the five risk levels" under the
-    goal cards: a table with a column per level (Level 1 · Cautious up to
+    On the page, step 3 has "Choose your risk" under the goal cards, the
+    only place the level is chosen: a table with a column per level (Level 1 · Cautious up to
     Level 5 · Aggressive, the current one marked "Yours"), a row per
     goal with its chance, coloured by its verdict, and a last row with
     how many goals are Realistic. It is the DP estimate, so no training,
-    and can differ a little from the trained chances. The help under the
+    and can differ a little from the trained chances. The (?) next to the
     title also says that a level is the most risk the plan may take, so
     a higher level can show a lower chance for a goal (the plan gives up
     a sure part of it for a better shot at all of it). Each level's
@@ -921,8 +928,8 @@
     now." with each goal's chance before and after and the change in
     points; nothing is saved yet. Previewing the current level says it
     is the level the plan uses now. "Use level 3" saves the level as the
-    risk choice (`PUT /api/risk-preference`, the same as the picker, see
-    17), the picker and "Yours" move to it, a line says "Your highest
+    risk choice (`PUT /api/risk-preference`, see 17), "Yours" moves to
+    it, a line says "Your highest
     risk level is now 3. Your chances are being worked out again.", and
     the plan trains again; the focus moves to the chosen level's button.
     Cancel closes the preview and puts the focus back on that level's

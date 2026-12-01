@@ -393,23 +393,19 @@
 
     /* ---------- risk preference ---------- */
 
-    /* the picker's choices: "3 · Balanced", up to "5 · Aggressive (all five)" */
-    const RISK_LEVELS = InvestmentPortfolio.all().map((p) => ({
-      value: p.riskLevel,
-      label: `${p.riskLevel} · ${p.name}${p.riskLevel === RiskPreference.MAX_RISK_LEVEL ? " (all five)" : ""}`,
-    }));
-
-    /* shows the preference, then plans again with it (the risk level is part of the planner's job) */
+    /* shows the preference, then plans again with it (the risk level is part of the planner's job).
+       The level is chosen in the five-level table (the risk compare controller calls chooseRisk);
+       the ESG box is the only risk control here. */
     function usePreference(next) {
       preference = next;
-      view.showRisk(RISK_LEVELS, preference);
+      view.showRisk(preference);
       view.showPortfolios(preference.describePortfolios());
       if (lastShown) show(lastShown);
     }
 
     /* With a server, loads the saved risk preference when the page opens. */
     async function loadRisk() {
-      view.showRisk(RISK_LEVELS, preference);
+      view.showRisk(preference);
       if (!riskApi) return;
       try {
         usePreference(new RiskPreference(await riskApi.get()));
@@ -436,8 +432,7 @@
       }
     }
 
-    document.getElementById("riskLevel").addEventListener("change", () => choose(view.readRisk()));
-    document.getElementById("riskEsg").addEventListener("change", () => choose(view.readRisk()));
+    document.getElementById("riskEsg").addEventListener("change", () => choose({ maxRiskLevel: preference.maxRiskLevel, esg: view.readEsg() }));
 
     /* ---------- spending on step 1 ---------- */
 

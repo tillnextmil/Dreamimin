@@ -21,6 +21,8 @@
     monthYear: (date) => date.toLocaleDateString("en-US", { month: "long", year: "numeric" }),
     shortMonthYear: (date) => date.toLocaleDateString("en-US", { month: "short", year: "numeric" }),
     plural: (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`,
+    // a goal's importance (1 to 5) in words, so nobody has to guess whether 1 or 5 comes first
+    importance: (priority) => ["Lowest", "Low", "Medium", "High", "Highest"][priority - 1] || String(priority),
 
     /* "$4,500" -> 4500; empty -> null; anything else that isn't a number -> NaN */
     parseAmount(text) {

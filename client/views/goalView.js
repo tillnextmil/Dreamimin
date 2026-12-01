@@ -51,7 +51,7 @@
       name.textContent = row.name;
       const meta = document.createElement("span");
       meta.className = "goal-item__meta";
-      const parts = [`${format.money(row.targetAmount)} by ${format.longDate(row.date)}`, `Importance ${row.priority} of 5`];
+      const parts = [`${format.money(row.targetAmount)} by ${format.longDate(row.date)}`, `${format.importance(row.priority)} importance`];
       if (row.minAcceptableAmount > 0) parts.push(`would accept ${format.money(row.minAcceptableAmount)}`);
       // $0 a month means the savings cover it; say so unless spending more than earning eats into them
       if (row.monthlyNeeded === 0) {

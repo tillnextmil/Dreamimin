@@ -404,8 +404,11 @@ h2[tabindex]:focus { outline: none; }
 
 .help { color: var(--muted); font-size: 14px; margin-top: 8px; }
 
-/* a (?) button next to a heading or field that opens a longer explanation in a small box under it */
-.info-anchor { position: relative; display: flex; align-items: center; gap: 6px; }
+/* a (?) button next to a heading or field, and the box with the longer explanation that floats
+   above and to the right of it (placed by fieldView.js) */
+.info-anchor { display: flex; align-items: center; gap: 6px; }
+.field__label { margin-bottom: 4px; }
+.field .field__label label { margin-bottom: 0; }
 .info {
   flex: none;
   display: inline-grid;
@@ -425,13 +428,14 @@ h2[tabindex]:focus { outline: none; }
 .info[aria-expanded="true"] { background: var(--primary-soft); color: var(--primary); }
 .info__box {
   display: none;
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 20;
+  position: fixed;
+  inset: auto;
+  z-index: 40;
   width: max-content;
-  max-width: min(360px, 100%);
+  height: auto;
+  max-width: min(320px, calc(100vw - 16px));
   margin: 0;
+  overflow: visible;
   padding: 12px 14px;
   border: 1px solid var(--input-border);
   border-radius: var(--radius-sm);
@@ -443,9 +447,7 @@ h2[tabindex]:focus { outline: none; }
   line-height: 1.5;
 }
 .info__box.is-open { display: block; }
-@media (hover: hover) {
-  .info-anchor:hover .info__box { display: block; }
-}
+.info__box:popover-open { display: block; }
 .error { color: var(--negative); font-size: 14px; font-weight: 500; margin-top: 6px; animation: fade-in var(--medium) var(--ease-out); }
 .error:empty { display: none; }
 .save-status:empty { display: none; }
@@ -496,27 +498,11 @@ h2[tabindex]:focus { outline: none; }
 .levels__preview h4 { margin: 0; font-size: 15px; }
 .levels__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
-/* step 3: the risk level and ESG choice, in a box of their own so they read as something to set */
-.risk {
-  display: grid;
-  gap: 0 20px;
-  margin: 4px 0 22px;
-  padding: 18px 20px 8px;
-  border: 1px solid var(--input-border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-}
-.risk__title { grid-column: 1 / -1; margin: 0 0 12px; font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
-.risk .control { background: var(--surface); }
-.risk .field { margin-bottom: 12px; }
-.risk__note { grid-column: 1 / -1; margin: 0 0 12px; }
-.risk .save-status { grid-column: 1 / -1; margin-top: 0; }
+/* step 3: the ESG choice and the notes that go with the risk levels */
+.levels__esg { margin-top: 10px; }
+.risk__note { margin-top: 10px; }
 .checkbox { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
 .checkbox input { width: 18px; height: 18px; accent-color: var(--primary); }
-@media (min-width: 640px) {
-  .risk { grid-template-columns: 1fr 1fr; }
-  .risk__esg { padding-top: 30px; }
-}
 
 /* record spending */
 .spending { margin: 26px 0 0; padding: 22px 0 0; border: 0; border-top: 1px solid var(--border); min-width: 0; }

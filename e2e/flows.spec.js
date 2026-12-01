@@ -151,6 +151,17 @@ test("step 3: shows the chance of reaching each goal", async ({ page, request })
   expect((await request.get("/api/plans/latest")).status()).toBe(200);
 });
 
+// normal case: the risk level is chosen in the five-level table: preview a level, use it, and it's saved
+test("step 3: choosing a risk level in the table saves it", async ({ page, request }) => {
+  await saveProfile(request);
+  await addGoal(request, { name: "Car", targetAmount: 12000, targetDate: monthsFromNow(30) });
+  await openStep(page, "chances");
+  await page.getByRole("button", { name: /^Preview Level 2/ }).click();
+  await page.getByRole("button", { name: "Use level 2" }).click();
+  await expect(page.locator("#compare-status")).toContainText("Your highest risk level is now 2.");
+  await expect.poll(async () => (await (await request.get("/api/risk-preference")).json()).maxRiskLevel).toBe(2);
+});
+
 // edge case: without goals, step 3 says what's missing and links to the step that fixes it
 test("step 3: says what's missing before there is a goal", async ({ page, request }) => {
   await saveProfile(request);
