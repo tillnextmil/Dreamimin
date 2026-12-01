@@ -481,6 +481,20 @@
               <p id="goal-coverage" class="meter__caption"></p>
 
               <p id="goal-advice" class="callout"></p>
+
+              <div class="calendar" id="goal-calendar" hidden>
+                <div class="calendar__actions">
+                  <a class="btn btn--ghost btn--small" id="goal-calendar-google" href="#" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
+                    Add to Google Calendar<span class="sr-only"> (opens in a new tab)</span>
+                  </a>
+                  <a class="btn btn--ghost btn--small" id="goal-calendar-ics" href="#" download="goal.ics">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+                    Download .ics
+                  </a>
+                </div>
+                <p class="help">The .ics file works with Apple Calendar and Outlook, and reminds you a month before.<span id="goal-calendar-all-wrap"> <a class="calendar__all" id="goal-calendar-all" href="#" download="dreamimin-goals.ics">All your goals in one file</a></span></p>
+              </div>
             </div>
           </section>
         </div>
@@ -744,6 +758,7 @@
   <script src="client/api/riskApi.js"></script>
   <script src="client/views/fieldView.js"></script>
   <script src="client/views/pieChart.js"></script>
+  <script src="client/views/goalCalendar.js"></script>
   <script src="client/views/moneyView.js"></script>
   <script src="client/views/goalView.js"></script>
   <script src="client/views/timelineChart.js"></script>
