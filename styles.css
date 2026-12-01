@@ -759,6 +759,13 @@ h2[tabindex]:focus { outline: none; }
 @media (max-width: 479px) {
   .goal-head { flex-direction: column; gap: 10px; }
 }
+/* goal check: put the goal's date in a calendar */
+.calendar { margin-top: 18px; }
+.calendar__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.calendar__actions .btn:hover svg { transform: none; }
+.calendar .help { margin-top: 10px; }
+.calendar__all { color: var(--primary); font-weight: 550; text-underline-offset: 3px; }
+
 .goal-card__head { margin-bottom: 22px; }
 .goal-card__head h2 { margin-bottom: 0; }
 .goal-head__name { font-size: 18px; font-weight: 650; overflow-wrap: anywhere; }

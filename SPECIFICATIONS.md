@@ -559,7 +559,14 @@
     goals Add goal is turned off and says why. Choosing a goal in the list
     (the newest one after adding, the first one otherwise) shows its goal
     check next to the list; step 3 shows the chance of every goal (see
-    16).
+    16). Under the goal check, "Add to Google Calendar" opens Google
+    Calendar's new-event page in a new tab with an all-day event on the
+    goal's date already filled in, and "Download .ics" saves the same
+    event as an iCalendar file for Apple Calendar or Outlook, with a
+    reminder a month before; with two or more goals, "All your goals in
+    one file" saves one event per goal (`client/views/goalCalendar.js`).
+    Nothing is sent anywhere until the user opens the link or the file,
+    and no account or key is needed.
     The page talks to the server only through the goal API client
    (`client/api/goalApi.js`). The server saves the goals in SQLite, so
     they are still there after a reload. When the page is opened
