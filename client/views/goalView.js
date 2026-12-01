@@ -189,8 +189,23 @@
     $("goal-advice").textContent = advice;
   }
 
+  /* The goal check's calendar links (goalCalendar.js) for one saved goal: Google Calendar and an
+     .ics download, plus one file with every goal when there are two or more. all is the saved goals
+     whose date hasn't passed; a null goal hides the links. */
+  function showCalendar(goal, all) {
+    $("goal-calendar").hidden = !goal;
+    if (!goal) return;
+    const { GoalCalendar } = D;
+    $("goal-calendar-google").href = GoalCalendar.googleUrl(goal);
+    const file = $("goal-calendar-ics");
+    file.href = GoalCalendar.icsHref([goal]);
+    file.download = GoalCalendar.fileName(goal.name);
+    $("goal-calendar-all-wrap").hidden = all.length < 2;
+    $("goal-calendar-all").href = all.length < 2 ? "#" : GoalCalendar.icsHref(all);
+  }
+
   D.views.goals = {
     showList, showCount, showTools, showListError, showFormError, showForm, focusNewButton, showAddAllowed,
-    fillForm, clearForm, focusForm, setMinDate, confirmDelete, showGoalCheck,
+    fillForm, clearForm, focusForm, setMinDate, confirmDelete, showGoalCheck, showCalendar,
   };
 })(window.Dreamimin);

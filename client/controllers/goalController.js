@@ -213,6 +213,8 @@
       if (selected && !goal) checkText = `${selected.name}'s date has passed. Edit it to pick a later date.`;
       else if (goal && !profile) checkText = "Now add your monthly income and spending to check this goal.";
       view.showGoalCheck(goal, profile && goal ? goal.check(profile.monthlyCashFlow, { saved: savings }) : null, checkText);
+      // the goal's date for a calendar; a goal whose date has passed has nothing to add
+      view.showCalendar(goal ? selected : null, everyGoal.filter((saved) => toGoal(saved)));
       return goal;
     }
 
