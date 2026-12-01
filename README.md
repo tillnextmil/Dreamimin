@@ -5,6 +5,10 @@ savings goals to see how much each goal needs every month, whether you are
 on track, your chance of reaching a goal if you invest, and whether it is
 realistic.
 
+Try it online at <https://dreamimin.onrender.com>. The first visit after a
+quiet spell takes about a minute, and everyone who opens it shares the same
+data (see [Publish it online](#publish-it-online)).
+
 ## Run the app
 
 ```bash
@@ -46,6 +50,8 @@ service, the page and the API together:
 3. Render builds `main` with `npm ci --omit=dev`, starts it with
    `npm start`, and gives the app a public `https://….onrender.com`
    address. Every merge to `main` deploys again.
+
+Our copy is live at <https://dreamimin.onrender.com>.
 
 The free plan has no lasting disk, so the online copy keeps its data in
 `/tmp`: it starts empty again after a redeploy or when the service wakes
