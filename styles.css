@@ -422,6 +422,51 @@ h2[tabindex]:focus { outline: none; }
 .field.has-error .control:focus-within { box-shadow: 0 0 0 4px var(--negative-soft); }
 
 .help { color: var(--muted); font-size: 14px; margin-top: 8px; }
+
+/* a (?) button next to a heading or field, and the box with the longer explanation that floats
+   above and to the right of it (placed by fieldView.js) */
+.info-anchor { display: flex; align-items: center; gap: 6px; }
+.field__label { margin-bottom: 4px; }
+.field .field__label label { margin-bottom: 0; }
+.info {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color var(--fast) ease, color var(--fast) ease;
+}
+.info svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.info:hover,
+.info[aria-expanded="true"] { background: var(--primary-soft); color: var(--primary); }
+.info__box {
+  display: none;
+  position: fixed;
+  inset: auto;
+  z-index: 40;
+  width: max-content;
+  height: auto;
+  max-width: min(320px, calc(100vw - 16px));
+  margin: 0;
+  overflow: visible;
+  padding: 12px 14px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: 0 12px 28px -8px rgba(22, 32, 27, 0.25);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.info__box.is-open { display: block; }
+.info__box:popover-open { display: block; }
 .error { color: var(--negative); font-size: 14px; font-weight: 500; margin-top: 6px; animation: fade-in var(--medium) var(--ease-out); }
 .error:empty { display: none; }
 .save-status:empty { display: none; }
@@ -505,16 +550,11 @@ h2[tabindex]:focus { outline: none; }
 .levels__preview h4 { margin: 0; font-size: 15px; }
 .levels__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
-/* step 3: the risk level and ESG choice */
-.risk { display: grid; gap: 0 20px; margin: 4px 0 18px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
-.risk .field { margin-bottom: 12px; }
-.risk .save-status { grid-column: 1 / -1; margin-top: 0; }
+/* step 3: the ESG choice and the notes that go with the risk levels */
+.levels__esg { margin-top: 10px; }
+.risk__note { margin-top: 10px; }
 .checkbox { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
 .checkbox input { width: 18px; height: 18px; accent-color: var(--primary); }
-@media (min-width: 640px) {
-  .risk { grid-template-columns: 1fr 1fr; }
-  .risk__esg { padding-top: 30px; }
-}
 
 /* record spending */
 .spending { margin: 26px 0 0; padding: 22px 0 0; border: 0; border-top: 1px solid var(--border); min-width: 0; }
@@ -532,7 +572,16 @@ h2[tabindex]:focus { outline: none; }
 .spending__category { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
 .spending__actions { display: flex; gap: 14px; margin-left: auto; flex-shrink: 0; }
 .spending__buttons { display: flex; flex-wrap: wrap; gap: 10px; }
-.spending__filters { display: grid; gap: 0 16px; margin-top: 18px; }
+/* step 1: the spending added so far, under its own heading: the chart, then the list and its filters */
+.spending-log h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.spending-log .spend-chart { margin-top: 14px; }
+.spend-chart__hint { margin-top: 6px; }
+.spending-log__bar { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.spending-log__bar .help { margin: 0; }
+.spending-log__filter { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.spending-log__filter svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.spending-log__filter[aria-expanded="true"] { background: var(--primary-soft); color: var(--primary); }
+.spending__filters { display: grid; gap: 0 16px; margin-top: 10px; padding: 14px 14px 2px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .spending__filters .field { margin-bottom: 12px; }
 @media (min-width: 480px) {
   .spending__filters { grid-template-columns: 1fr 1fr; }
@@ -628,13 +677,17 @@ h2[tabindex]:focus { outline: none; }
 /* step 2: the list of goals */
 .goals__head {
   display: flex;
-  align-items: baseline;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 22px;
 }
 .goals__head h2 { margin-bottom: 0; }
 .goals__count { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.goals__head-side { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.btn--small { min-height: 40px; padding: 0 16px; font-size: 15px; }
+.btn--small:hover svg { transform: none; }
 
 .goals__tools { display: grid; gap: 0 16px; margin-bottom: 18px; }
 .goals__tools .field { margin-bottom: 12px; }
@@ -696,8 +749,8 @@ h2[tabindex]:focus { outline: none; }
   text-align: center;
 }
 
-/* step 2: the add/edit form under the list */
-.goal-form { margin: 26px 0 0; padding: 22px 0 0; border: 0; border-top: 1px solid var(--border); min-width: 0; }
+/* step 2: the add/edit form, above the list so it stays in reach however many goals there are */
+.goal-form { margin: 0 0 22px; padding: 0 0 22px; border: 0; border-bottom: 1px solid var(--border); min-width: 0; }
 .goal-form legend { float: left; width: 100%; padding: 0; margin-bottom: 14px; font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
 .goal-form legend + .field { clear: left; }
 .goal-form .field-row { margin-bottom: 22px; }
@@ -758,6 +811,8 @@ h2[tabindex]:focus { outline: none; }
 @media (max-width: 479px) {
   .goal-head { flex-direction: column; gap: 10px; }
 }
+.goal-card__head { margin-bottom: 22px; }
+.goal-card__head h2 { margin-bottom: 0; }
 .goal-head__name { font-size: 18px; font-weight: 650; overflow-wrap: anywhere; }
 .goal-head__target { color: var(--muted); }
 

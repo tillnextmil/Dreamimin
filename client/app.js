@@ -76,6 +76,7 @@
   });
 
   form.addEventListener("submit", (event) => event.preventDefault());
+  D.views.fields.wireInfoTips();
 
   update();
   money.load();

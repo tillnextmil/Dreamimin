@@ -334,6 +334,7 @@
       funds = null;
       if (editingId !== null) stopEditing();
       view.clearFilters();
+      view.showFilters(false);
       view.showSpendingError("");
       view.showSpendingImpact("");
       view.showSaveStatus("");
@@ -383,6 +384,14 @@
     document.getElementById("event-list").addEventListener("click", (event) => {
       const remove = event.target.closest("[data-event-id]");
       if (remove) removeEvent(remove.dataset.eventId);
+    });
+    // Filter opens the filters; closing them again lists all the spending
+    document.getElementById("spending-filter-toggle").addEventListener("click", () => {
+      const open = !view.filtersOpen();
+      view.showFilters(open);
+      if (open) return view.focusFilters();
+      view.clearFilters();
+      onChange();
     });
     // the filters only change which spending is listed
     document.getElementById("spending-filters").addEventListener("input", () => onChange());

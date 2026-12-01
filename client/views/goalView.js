@@ -51,7 +51,7 @@
       name.textContent = row.name;
       const meta = document.createElement("span");
       meta.className = "goal-item__meta";
-      const parts = [`${format.money(row.targetAmount)} by ${format.longDate(row.date)}`, `Priority ${row.priority} of 5`];
+      const parts = [`${format.money(row.targetAmount)} by ${format.longDate(row.date)}`, `${format.importance(row.priority)} importance`];
       if (row.minAcceptableAmount > 0) parts.push(`would accept ${format.money(row.minAcceptableAmount)}`);
       // $0 a month means the savings cover it; say so unless spending more than earning eats into them
       if (row.monthlyNeeded === 0) {
@@ -88,13 +88,20 @@
   const showListError = (message) => { $("goal-list-error").textContent = message; };
   const showFormError = (message) => { $("goal-form-error").textContent = message; };
 
-  /* "add" or "edit" (with the goal's name); the form's title and buttons follow */
-  function showFormMode(mode, name = "") {
+  /* The form, above the list: open, or folded away behind the New goal button. mode is "add" or
+     "edit" (with the goal's name), and the form's title and buttons follow; canClose shows Cancel,
+     and canOpen shows New goal while the form is folded away. */
+  function showForm({ open, mode, name = "", canClose, canOpen = true }) {
+    $("goal-form").hidden = !open;
+    $("goal-new").hidden = open || !canOpen;
     $("goal-form-title").textContent = mode === "edit" ? `Edit ${name}` : "Add a goal";
     $("goal-save").textContent = mode === "edit" ? "Save changes" : "Add goal";
-    $("goal-cancel").hidden = mode !== "edit";
+    $("goal-cancel").hidden = !canClose;
     $("goal-form").classList.toggle("is-editing", mode === "edit");
   }
+
+  /* after the form folds away, focus goes to the New goal button that opens it again */
+  const focusNewButton = () => { if (!$("goal-new").hidden) $("goal-new").focus(); };
 
   /* while the list is full, adding is turned off and the reason shows under the button */
   function showAddAllowed(allowed, reason) {
@@ -183,7 +190,7 @@
   }
 
   D.views.goals = {
-    showList, showCount, showTools, showListError, showFormError, showFormMode, showAddAllowed,
+    showList, showCount, showTools, showListError, showFormError, showForm, focusNewButton, showAddAllowed,
     fillForm, clearForm, focusForm, setMinDate, confirmDelete, showGoalCheck,
   };
 })(window.Dreamimin);

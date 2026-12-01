@@ -38,7 +38,10 @@
     let everyGoal = [];         // every goal, whatever the search, for planning them together
     let selected = null;        // the saved goal being checked; kept even when a search hides it
     let editingId = null;       // the goal in the form, or null when the form adds a new one
-    let total = 0;              // how many goals there are, ignoring the search
+    let editingName = "";       // that goal's name, for the form's title
+    let formOpen = false;       // New goal was chosen (the form is also open while editing or with no goals)
+    let loaded = false;         // the first list has come back, so "no goals" is known and not just not loaded yet
+    let total = 0;             // how many goals there are, ignoring the search
     let sort = GoalList.DEFAULT_SORT, search = "", searchTimer = null, profile = null;
     let savings = 0;            // the money the user has now, counted toward each goal (0 or more)
     const touched = new Set();
@@ -91,6 +94,7 @@
       } catch (error) {
         view.showListError(error.message);
       }
+      loaded = true;
       onChange();
     }
 
@@ -103,9 +107,10 @@
         return;
       }
       try {
-        const saved = editingId === null ? await api.create(values) : await api.update(editingId, values);
+        const wasEditing = editingId !== null;
+        const saved = wasEditing ? await api.update(editingId, values) : await api.create(values);
         selected = saved;
-        cancel();
+        cancel(!wasEditing);   // after adding, the form stays open for the next goal; after an edit it folds away
         await load();
       } catch (error) {
         showServerErrors(error);
@@ -116,23 +121,32 @@
       const goal = goals.find((g) => String(g.id) === String(id));
       if (!goal) return;
       editingId = goal.id;
+      editingName = goal.name;
       touched.clear();
       showFormErrors({});
       view.showFormError("");
       view.fillForm(goal);
-      view.showFormMode("edit", goal.name);
       refresh(profile, savings);
       view.focusForm();
     }
 
-    /* back to adding a new goal, with an empty form */
-    function cancel() {
+    /* New goal: opens the empty form */
+    function openForm() {
+      formOpen = true;
+      refresh(profile, savings);
+      view.focusForm();
+    }
+
+    /* back to adding a new goal, with an empty form that stays open only when keepOpen is true
+       (it shows anyway while there are no goals) */
+    function cancel(keepOpen = false) {
       editingId = null;
+      editingName = "";
+      formOpen = keepOpen;
       touched.clear();
       view.clearForm();
       showFormErrors({});
       view.showFormError("");
-      view.showFormMode("add");
       refresh(profile, savings);
     }
 
@@ -180,9 +194,18 @@
       profile = currentProfile;
       savings = Math.max(0, currentSaved);   // FinancialProfile.moneyForGoals is never below 0 either
       const goal = selected ? toGoal(selected) : null;
-      const emptyText = search ? `No goals match "${search}".` : "No goals yet. Add your first one below.";
+      const emptyText = search ? `No goals match "${search}".` : "No goals yet. Add your first one above.";
       view.showList(rows(), { selectedId: selected && selected.id, emptyText });
       view.showCount(total, GoalList.MAX_GOALS);
+      const editing = editingId !== null;
+      // until the first list is back, neither the form nor New goal shows, so neither flashes
+      view.showForm({
+        open: editing || formOpen || (loaded && total === 0),
+        mode: editing ? "edit" : "add",
+        name: editingName,
+        canClose: editing || total > 0,
+        canOpen: loaded,
+      });
       view.showTools(total > 0 || search !== "");
       view.showAddAllowed(editingId !== null || GoalList.canAdd(total), `${GoalList.TOO_MANY} Delete one to add another.`);
 
@@ -216,7 +239,14 @@
     /* ---------- events ---------- */
 
     document.getElementById("goal-save").addEventListener("click", save);
-    document.getElementById("goal-cancel").addEventListener("click", cancel);
+    document.getElementById("goal-new").addEventListener("click", openForm);
+    document.getElementById("goal-cancel").addEventListener("click", () => {
+      cancel();
+      view.focusNewButton();
+    });
+    // Pressing Cancel mustn't take the focus first: leaving an empty field shows its error, which
+    // moves Cancel down before the click lands, so the click would miss it.
+    document.getElementById("goal-cancel").addEventListener("mousedown", (event) => event.preventDefault());
 
     // Enter in a goal field saves, as it would in a form of its own
     document.getElementById("goal-form").addEventListener("keydown", (event) => {
@@ -233,6 +263,7 @@
     document.getElementById("goal-form").addEventListener("focusout", (event) => {
       const input = event.target;
       if (!(input.name in FIELDS)) return;
+      if (event.relatedTarget && event.relatedTarget.id === "goal-cancel") return;   // leaving the form, not this field
       touched.add(input.name);
       if (FIELDS[input.name].kind === "money") {
         const value = format.parseAmount(input.value);
