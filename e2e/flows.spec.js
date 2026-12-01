@@ -3,6 +3,7 @@
 // Start over, including what is still there after a reload.
 // Author: Aiyan Tong
 
+const fs = require("node:fs");
 const { test, expect } = require("@playwright/test");
 const { monthsFromNow, resetData, saveProfile, addGoal, openStep, saveRetirement } = require("./helpers");
 
@@ -132,6 +133,24 @@ test("step 2: the goal check's (?) opens and closes with the keyboard", async ({
   await page.keyboard.press("Escape");
   await expect(page.locator("#goal-check-help")).toBeHidden();
   await expect(info).toBeFocused();
+});
+
+// normal case: the goal check puts the goal's date in a calendar: Google Calendar, or an .ics file
+test("step 2: the goal check adds the goal's date to a calendar", async ({ page, request }) => {
+  await saveProfile(request);
+  await addGoal(request, { name: "Car", targetAmount: 12000, targetDate: "2029-03-15" });
+  await openStep(page, "goal");
+  const google = page.getByRole("link", { name: /^Add to Google Calendar/ });
+  await expect(google).toHaveAttribute("href", /^https:\/\/calendar\.google\.com\/calendar\/render\?.*dates=20290315%2F20290316/);
+  await expect(google).toHaveAttribute("target", "_blank");
+
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download .ics" }).click();
+  const file = await downloading;
+  expect(file.suggestedFilename()).toBe("car.ics");
+  const text = fs.readFileSync(await file.path(), "utf8");
+  expect(text).toContain("DTSTART;VALUE=DATE:20290315");
+  expect(text).toContain("SUMMARY:Car: $12\\,000 goal");
 });
 
 // normal case: step 3 plans every goal and shows each one's chance and verdict, then saves the plan
