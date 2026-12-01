@@ -5,7 +5,7 @@
 
 const { test, expect } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
-const { monthsFromNow, resetData, saveProfile, addGoal, openStep, settled } = require("./helpers");
+const { monthsFromNow, resetData, saveProfile, addGoal, openStep, settled, saveRetirement } = require("./helpers");
 
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
@@ -23,7 +23,7 @@ test.beforeEach(async ({ request }) => {
 
 // normal case: each step, empty and filled in, has no WCAG A/AA problems
 test("every step passes axe, empty and filled in @phone", async ({ page, request }) => {
-  for (const step of ["money", "goal", "chances"]) {
+  for (const step of ["money", "goal", "chances", "retirement"]) {
     await openStep(page, step);
     expect(await problems(page), `empty ${step} step`).toEqual([]);
   }
@@ -39,6 +39,11 @@ test("every step passes axe, empty and filled in @phone", async ({ page, request
   await openStep(page, "chances");
   await expect(page.locator("#plan-saved")).toHaveText("This plan is saved.", { timeout: 90_000 });
   expect(await problems(page), "finished chances step").toEqual([]);
+  await saveRetirement(request);
+  await openStep(page, "retirement");
+  await expect(page.locator("#retirement-result")).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator("#retirement-levels li")).toHaveCount(5);
+  expect(await problems(page), "worked-out retirement step").toEqual([]);
 });
 
 // normal case: the confirm dialog passes axe too

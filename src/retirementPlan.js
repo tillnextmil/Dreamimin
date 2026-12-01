@@ -59,6 +59,7 @@
     static MIN_AGE = MIN_AGE;
     static MAX_AGE = MAX_AGE;
     static PATHS = PATHS;
+    static DEFAULT_RISK_LEVEL = 3;   // Balanced, unless the user chooses
 
     constructor({ currentAge, retirementAge, lastsToAge, netWorth, monthlySaving = 0, yearlyWithdrawal, riskLevel = 3 }) {
       const fields = { currentAge, retirementAge, lastsToAge, netWorth, monthlySaving, yearlyWithdrawal, riskLevel };
@@ -90,6 +91,13 @@
         errors.riskLevel = `Choose a risk level from 1 to ${PpoPlanner.PORTFOLIOS.length}.`;
       }
       return errors;
+    }
+
+    /* The user's own choices, the fields the server saves: the three ages, the yearly withdrawal and
+       the risk level. Net worth and monthly saving come from the profile, so they aren't checked
+       here. Error message per invalid field (the same messages as validate); empty when valid. */
+    static validateChoices({ currentAge, retirementAge, lastsToAge, yearlyWithdrawal, riskLevel = RetirementPlan.DEFAULT_RISK_LEVEL }) {
+      return RetirementPlan.validate({ currentAge, retirementAge, lastsToAge, netWorth: 0, monthlySaving: 0, yearlyWithdrawal, riskLevel });
     }
 
     /* years of saving left before the first withdrawal */
@@ -182,7 +190,23 @@
       return lo;
     }
 
-    /* the fields the server saves */
+    /* Everything the retirement step shows, as plain numbers, so it can come back from a worker:
+         { chance, balanceAtRetirement: { p10, p50, p90 }, medianBalanceAtEnd, unluckyRunsOutAge,
+           levels: [{ riskLevel, name, chance }] (lowest risk first), sustainableWithdrawal }
+       chance is from 0 to 1; sustainableWithdrawal is the most a year that is still Realistic. */
+    summary(options = {}) {
+      const result = this.simulate(options);
+      return {
+        chance: result.probability.value,
+        balanceAtRetirement: { ...result.balanceAtRetirement },
+        medianBalanceAtEnd: result.medianBalanceAtEnd,
+        unluckyRunsOutAge: result.unluckyRunsOutAge,
+        levels: this.compareRiskLevels(options).map(({ riskLevel, name, probability }) => ({ riskLevel, name, chance: probability.value })),
+        sustainableWithdrawal: this.sustainableWithdrawal(GoalProbability.REALISTIC_FROM, options),
+      };
+    }
+
+    /* the plan's fields, as the constructor takes them */
     toJSON() {
       return {
         currentAge: this.currentAge,

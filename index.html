@@ -44,6 +44,12 @@
             <span class="step__text"><span class="step__title"><span class="step__your">Your </span>chances</span><span class="step__meta" id="step-chances-meta"></span></span>
           </a>
         </li>
+        <li>
+          <a class="step" href="#retirement" data-step="retirement">
+            <span class="step__num" aria-hidden="true"><span>4</span><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9" /></svg></span>
+            <span class="step__text"><span class="step__title"><span class="step__your">Your </span>retirement</span><span class="step__meta" id="step-retirement-meta"></span></span>
+          </a>
+        </li>
       </ol>
     </div>
   </nav>
@@ -622,6 +628,131 @@
             </details>
           </div>
         </section>
+
+        <div class="panel__nav">
+          <a class="btn btn--ghost" href="#goal">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+            Back
+          </a>
+          <a class="btn btn--primary" href="#retirement">Next: your retirement
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+        </div>
+      </section>
+
+      <!-- step 4: your retirement -->
+      <section class="panel" id="panel-retirement" data-step="retirement" aria-labelledby="retirement-title" hidden>
+        <div class="panel__grid">
+          <div class="card">
+            <h2 id="retirement-title" tabindex="-1">Your retirement</h2>
+            <p class="help retirement__intro">See the chance your money lasts if you take out the same amount every year once you retire. It starts from the same money as your goals and is worked out on its own, as if all of it went to retirement. Amounts are in today's dollars, before tax.</p>
+
+            <div class="field-row retirement__ages">
+              <div class="field">
+                <label for="currentAge">Your age</label>
+                <div class="control">
+                  <input id="currentAge" name="currentAge" type="text" inputmode="numeric" autocomplete="off"
+                         placeholder="35" aria-describedby="currentAge-error" />
+                </div>
+                <p class="error" id="currentAge-error" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="retirementAge">Retire at age</label>
+                <div class="control">
+                  <input id="retirementAge" name="retirementAge" type="text" inputmode="numeric" autocomplete="off"
+                         placeholder="65" aria-describedby="retirementAge-error" />
+                </div>
+                <p class="error" id="retirementAge-error" role="alert"></p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="yearlyWithdrawal">Take out each year</label>
+              <div class="control control--money">
+                <span aria-hidden="true">$</span>
+                <input id="yearlyWithdrawal" name="yearlyWithdrawal" type="text" inputmode="decimal" autocomplete="off"
+                       placeholder="40,000" aria-describedby="yearlyWithdrawal-help yearlyWithdrawal-error" />
+              </div>
+              <p class="help" id="yearlyWithdrawal-help">What you'd live on each year from your savings, taken out at the start of each year from the age you retire.</p>
+              <p class="error" id="yearlyWithdrawal-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="lastsToAge">Money should last to age</label>
+              <div class="control">
+                <input id="lastsToAge" name="lastsToAge" type="text" inputmode="numeric" autocomplete="off"
+                       placeholder="95" aria-describedby="lastsToAge-help lastsToAge-error" />
+              </div>
+              <p class="help" id="lastsToAge-help">Plan past the age you expect to live to, so a long life doesn't run the money out.</p>
+              <p class="error" id="lastsToAge-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="retirementRisk">How you invest</label>
+              <div class="control control--select">
+                <select id="retirementRisk" name="retirementRisk" aria-describedby="retirementRisk-help"></select>
+              </div>
+              <p class="help" id="retirementRisk-help">One portfolio held the whole time, from today to the last age. You can compare all five once your chance is worked out.</p>
+            </div>
+
+            <p class="help save-status" id="retirement-save-status" aria-live="polite"></p>
+          </div>
+
+          <div class="panel__aside">
+            <section class="card card--result" aria-labelledby="retirement-result-title">
+              <h2 id="retirement-result-title">Will your money last?</h2>
+
+              <div id="retirement-empty" class="empty" aria-live="polite">
+                <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true" fill="none" stroke="currentColor"
+                     stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3v3M5.6 5.6l2.1 2.1M3 12h3M18 12h3M16.3 7.7l2.1-2.1" />
+                  <path d="M7 16a5 5 0 0 1 10 0" />
+                  <path d="M3 20h18" />
+                </svg>
+                <p id="retirement-empty-text">Enter your age, when you'd like to retire, what you'll take out each year and how long it should last.</p>
+                <a class="btn btn--ghost" id="retirement-empty-link" href="#money" hidden>Go to step 1</a>
+              </div>
+
+              <div id="retirement-result" class="retirement" hidden aria-busy="false">
+                <div class="chance retirement__chance" id="retirement-chance" aria-live="polite">
+                  <div class="chance__ring" aria-hidden="true">
+                    <svg viewBox="0 0 64 64"><circle class="chance__track" cx="32" cy="32" r="27" /><circle class="chance__arc" cx="32" cy="32" r="27" stroke-dasharray="169.646" stroke-dashoffset="169.646" /></svg>
+                    <span class="chance__num">–</span>
+                  </div>
+                  <div class="chance__body">
+                    <p class="chance__name" id="retirement-chance-name"></p>
+                    <p class="chance__meta" id="retirement-chance-meta"></p>
+                    <span class="status status--mid" id="retirement-verdict"></span>
+                    <p class="chance__detail" id="retirement-chance-detail"></p>
+                  </div>
+                </div>
+
+                <p class="callout" id="retirement-start"></p>
+
+                <dl class="stats">
+                  <div><dt>At retirement, typical market</dt><dd id="retirement-at-start"></dd></div>
+                  <div><dt>Bad to good market</dt><dd id="retirement-range"></dd></div>
+                  <div><dt id="retirement-left-label">Left at the end, typical market</dt><dd id="retirement-left"></dd></div>
+                  <div><dt>In a bad market</dt><dd id="retirement-unlucky"></dd></div>
+                </dl>
+
+                <p class="callout" id="retirement-sustainable"></p>
+
+                <h3 class="ways__title" id="retirement-levels-title">Each way to invest</h3>
+                <ul class="ways" id="retirement-levels" aria-labelledby="retirement-levels-title"></ul>
+
+                <p class="footnote">Each chance is how often every withdrawal is paid across 4,000 simulated markets, holding one portfolio from today to the last age. Retirement is worked out apart from your goals: it counts the same savings and monthly saving, so it shows retirement on its own, not what's left after paying for your goals. A bad market is the unluckiest 10% of them, a good one the luckiest 10%. Today's dollars and after-inflation returns; tax and the order accounts are drawn from are left out. Not financial advice.</p>
+              </div>
+            </section>
+
+            <div class="panel__nav panel__nav--start">
+              <a class="btn btn--ghost" href="#chances">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+                Back
+              </a>
+            </div>
+          </div>
+        </div>
       </section>
     </form>
   </main>
@@ -630,7 +761,7 @@
   <dialog class="confirm" id="start-over-dialog" aria-labelledby="start-over-title" aria-describedby="start-over-text">
     <form method="dialog" class="confirm__body">
       <h2 id="start-over-title">Start over?</h2>
-      <p id="start-over-text">This clears your money, deletes all your goals and removes any spending you've recorded. It can't be undone.</p>
+      <p id="start-over-text">This clears your money, deletes all your goals, removes any spending you've recorded and clears your retirement plan. It can't be undone.</p>
       <div class="confirm__actions">
         <button class="btn btn--ghost" value="cancel" autofocus>Keep my answers</button>
         <button class="btn btn--danger" value="confirm">Clear everything</button>
@@ -680,6 +811,7 @@
   <script src="src/goalList.js"></script>
   <script src="src/ppoPlanner.js"></script>
   <script src="src/goalProbability.js"></script>
+  <script src="src/retirementPlan.js"></script>
   <script src="src/multiGoalPlanner.js"></script>
   <script src="src/multiGoalPlan.js"></script>
   <script src="src/investmentPortfolio.js"></script>
@@ -696,6 +828,7 @@
   <script src="client/api/planApi.js"></script>
   <script src="client/api/moneyApi.js"></script>
   <script src="client/api/riskApi.js"></script>
+  <script src="client/api/retirementApi.js"></script>
   <script src="client/views/fieldView.js"></script>
   <script src="client/views/pieChart.js"></script>
   <script src="client/views/moneyView.js"></script>
@@ -703,11 +836,13 @@
   <script src="client/views/timelineChart.js"></script>
   <script src="client/views/oddsView.js"></script>
   <script src="client/views/riskCompareView.js"></script>
+  <script src="client/views/retirementView.js"></script>
   <script src="client/views/steps.js"></script>
   <script src="client/controllers/moneyController.js"></script>
   <script src="client/controllers/goalController.js"></script>
   <script src="client/controllers/oddsController.js"></script>
   <script src="client/controllers/riskCompareController.js"></script>
+  <script src="client/controllers/retirementController.js"></script>
   <script src="client/app.js"></script>
 </body>
 </html>

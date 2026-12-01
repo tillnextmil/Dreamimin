@@ -139,7 +139,7 @@ h2[tabindex]:focus { outline: none; }
 .steps__list {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -205,7 +205,7 @@ h2[tabindex]:focus { outline: none; }
 .step.is-done .step__num svg { stroke-dashoffset: 0; }
 
 .step__text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
-.step__title { font-weight: 600; font-size: 15px; white-space: nowrap; }
+.step__title { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .step__meta {
   font-size: 12px;
   color: var(--muted);
@@ -217,10 +217,29 @@ h2[tabindex]:focus { outline: none; }
 }
 .step__meta:empty { display: none; }
 
+/* four "Your …" names don't fit side by side below desktop width: drop the "Your" */
+@media (max-width: 879px) {
+  .step__your { display: none; }
+  .step__title { text-transform: capitalize; }
+}
 @media (max-width: 599px) {
   .step { gap: 6px; padding: 6px; }
-  .step__title { font-size: 14px; text-transform: capitalize; }
-  .step__your, .step__meta { display: none; }
+  .step__title { font-size: 14px; }
+  .step__meta { display: none; }
+  /* on a phone the current step shows its name and the others only their number; the names stay
+     there for screen readers */
+  .steps__list { display: flex; }
+  .steps__list > li { flex: 0 0 auto; }
+  .steps__list > li:has(> .step[aria-current="step"]) { flex: 1 1 auto; }
+  .step:not([aria-current="step"]) { padding: 6px 10px; }
+  .step:not([aria-current="step"]) .step__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }
 
 /* page */
@@ -407,6 +426,39 @@ h2[tabindex]:focus { outline: none; }
 .error:empty { display: none; }
 .save-status:empty { display: none; }
 .save-status.is-error { color: var(--negative); font-weight: 500; }
+
+/* step 4: retirement */
+.retirement__intro { margin: -12px 0 22px; }
+.retirement__ages { margin-bottom: 22px; }
+.panel__nav--start { justify-content: flex-start; }
+.retirement { transition: opacity var(--fast) ease; }
+.retirement.is-working { opacity: 0.55; }
+.retirement__chance { background: var(--surface-2); }
+.retirement__chance .status:empty { display: none; }
+.ways__title { margin-top: 26px; font-size: 16px; font-weight: 650; }
+.ways { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
+.ways__item {
+  display: grid;
+  grid-template-columns: minmax(0, 8.5em) minmax(40px, 1fr) 3.4em 6.5em;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 2px 4px 2px 10px;
+  border-radius: var(--radius-sm);
+}
+.ways__item.is-chosen { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border); }
+.ways__name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ways__meter { height: 8px; border-radius: 999px; background: var(--meter-track); overflow: hidden; }
+.ways__fill { display: block; height: 100%; border-radius: inherit; background: var(--primary); transition: width 500ms var(--ease-out); }
+.ways__item[data-tone="ok"] .ways__fill { background: var(--positive); }
+.ways__item[data-tone="short"] .ways__fill { background: var(--warning); }
+.ways__value { font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; }
+.ways__chosen { justify-self: end; padding-right: 8px; font-size: 13px; color: var(--muted); }
+.ways__use { justify-self: end; }
+@media (max-width: 479px) {
+  .ways__item { grid-template-columns: minmax(0, 1fr) auto auto; row-gap: 4px; padding: 8px 4px 8px 10px; }
+  .ways__meter { grid-column: 1 / -1; grid-row: 2; margin-right: 8px; }
+}
 
 /* step 3: extra money, raise a goal or take less risk */
 .upgrade { margin-top: 18px; }

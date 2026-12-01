@@ -1,15 +1,15 @@
 /* ============================================================
    Step navigation view: shows one step at a time (Your money,
-   Your goals, Your chances), keeps the step bar and the URL hash
-   in step, and shows a short summary under each step. Listens
-   for the plan:* events the controllers send; doesn't change
-   any data.
+   Your goals, Your chances, Your retirement), keeps the step bar
+   and the URL hash in step, and shows a short summary under each
+   step. Listens for the plan:* events the controllers send;
+   doesn't change any data.
    ============================================================ */
 
 (function (D) {
   "use strict";
 
-  const STEPS = ["money", "goal", "chances"];
+  const STEPS = ["money", "goal", "chances", "retirement"];
 
   const $ = (id) => document.getElementById(id);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -20,6 +20,7 @@
   const indicator = document.querySelector(".steps__indicator");
 
   let current = null;
+  let retirementDone = false;   // whether step 4 shows a chance
 
   /* ---------- switching steps ---------- */
 
@@ -73,7 +74,7 @@
 
   /* goal is the selected FinancialGoal (or null); goalCount is how many goals there are */
   document.addEventListener("plan:update", ({ detail: { profile, goal, goalCount } }) => {
-    const done = { money: Boolean(profile), goal: Boolean(goal) };
+    const done = { money: Boolean(profile), goal: Boolean(goal), retirement: retirementDone };
     links.forEach((link) => link.classList.toggle("is-done", Boolean(done[link.dataset.step])));
 
     const flow = profile ? profile.monthlyCashFlow : null;
@@ -94,6 +95,15 @@
   document.addEventListener("plan:progress", () => { $("step-chances-meta").textContent = ""; });
   document.addEventListener("plan:result", ({ detail: { text } }) => { $("step-chances-meta").textContent = text; });
   document.addEventListener("plan:empty", () => { $("step-chances-meta").textContent = ""; });
+
+  /* ---------- retirement ---------- */
+
+  /* text: the chance the money lasts ("83%"), or "" while step 4 has no chance to show */
+  document.addEventListener("plan:retirement", ({ detail: { text } }) => {
+    retirementDone = Boolean(text);
+    $("step-retirement-meta").textContent = text ? `${text} lasts` : "";
+    links.find((link) => link.dataset.step === "retirement").classList.toggle("is-done", retirementDone);
+  });
 
   show(stepFromHash(), { focus: false });
 })(window.Dreamimin);

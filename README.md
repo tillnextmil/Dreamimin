@@ -17,7 +17,8 @@ npm start
 2. Run the two commands above in the repository folder.
 3. Open <http://localhost:3000>.
 4. Enter your monthly income and spending in step 1, add your goals in
-   step 2, and choose a goal to see your chance of reaching it in step 3.
+   step 2, see your chance of reaching each goal in step 3, and see
+   whether your money lasts through retirement in step 4.
 
 Stop the server with `Ctrl+C`.
 
@@ -110,9 +111,12 @@ so each can be tested on its own:
 | Database | `server/db.js`, `server/schema.sql` | Opens SQLite and creates the tables of the ER diagram |
 
 `server/app.js` connects the layers and `server/index.js` starts the
-server. The routes so far are `/api/goals` and `POST /api/plans`. To add
-one, follow `/api/goals`: a repository, a service, a router, one line in
-`server/app.js`, and a test like `tests/goalsApi.test.js`.
+server. The routes are `/api/profile`, `/api/funds`, `/api/expenses`,
+`/api/funds-events`, `/api/goals`, `/api/risk-preference`,
+`/api/retirement` and `/api/plans`; SPECIFICATIONS.md, item 12, is the
+full contract. To add one, follow `/api/retirement`: a repository, a
+service, a router, one line in `server/app.js`, and tests like
+`tests/retirementService.test.js` and `tests/retirementApi.test.js`.
 
 The page is split the same way (views and controllers in separate files):
 
@@ -120,7 +124,7 @@ The page is split the same way (views and controllers in separate files):
 |---|---|---|
 | Views | `client/views/` | What's on screen for each step; no rules and no server calls. `timelineChart.js` turns the plan's timeline into the step 3 chart |
 | Controllers | `client/controllers/` | User input in; calls the domain classes and the API client, then tells the views what to show |
-| API clients | `client/api/` | The only code that talks to the server: `goalApi.js` for goals (`MemoryGoalApi` follows the same contract in memory when the page is opened straight from disk), `planApi.js` to save each finished plan, and `request.js`, which both use to send JSON and turn failures into an `ApiError` |
+| API clients | `client/api/` | The only code that talks to the server: `moneyApi.js` for step 1 (profile, funds, spending, income and losses), `goalApi.js` for goals (`MemoryGoalApi` follows the same contract in memory when the page is opened straight from disk), `riskApi.js` for the risk preference, `retirementApi.js` for step 4, `planApi.js` to save each finished plan, and `request.js`, which they all use to send JSON and turn failures into an `ApiError` |
 | Domain | `src/` | The same classes the server uses |
 
 `client/app.js` starts the page and keeps the steps in step. The
@@ -140,7 +144,7 @@ the in-memory one.
 | GoalProbability | `src/goalProbability.js` | A chance from 0 to 1, its verdict and its percent |
 | RiskComparison | `src/riskComparison.js` | Every goal's chance at each of the five risk levels side by side; previews a level against the current one and gives the RiskPreference to save (step 3) |
 | InvestmentPortfolio | `src/investmentPortfolio.js` | The five portfolios, low to high risk: expected return and volatility |
-| RetirementPlan | `src/retirementPlan.js` | Yearly withdrawals from the retirement age on, and the chance the money lasts to a chosen age |
+| RetirementPlan | `src/retirementPlan.js` | Yearly withdrawals from the retirement age on, and the chance the money lasts to a chosen age; `summary()` is everything step 4 shows, worked out in `src/retirement.worker.js` |
 | AvailableFunds | `src/availableFunds.js` | The funds available for the goal, lowered by recorded spending; adds the spending up by category for the step 1 chart (drawn by `client/views/pieChart.js`) |
 | Expense | `src/expense.js` | One recorded spending: amount, date, note and category |
 

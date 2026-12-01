@@ -221,3 +221,35 @@ test("toJSON round-trips through the constructor", () => {
   const plan = saver({ riskLevel: 4 });
   expect(new RetirementPlan(plan.toJSON()).toJSON()).toEqual(plan.toJSON());
 });
+
+describe("the user's choices and the page's summary", () => {
+  // normal case: only the fields the user chooses are checked; net worth and saving come from step 1
+  test("validateChoices checks the ages, the withdrawal and the risk level", () => {
+    expect(RetirementPlan.validateChoices({ currentAge: 35, retirementAge: 65, lastsToAge: 95, yearlyWithdrawal: 40000 })).toEqual({});
+    expect(RetirementPlan.validateChoices({ currentAge: 35, retirementAge: 30, lastsToAge: 95, yearlyWithdrawal: -5, riskLevel: 9 })).toEqual({
+      retirementAge: "Retirement age can't be before the current age.",
+      yearlyWithdrawal: "Yearly withdrawal must be more than $0.",
+      riskLevel: "Choose a risk level from 1 to 5.",
+    });
+  });
+
+  // edge case: nothing filled in gives a message for each required field, and the level defaults to Balanced
+  test("validateChoices with nothing filled in", () => {
+    expect(Object.keys(RetirementPlan.validateChoices({}))).toEqual(["currentAge", "retirementAge", "lastsToAge", "yearlyWithdrawal"]);
+    expect(RetirementPlan.DEFAULT_RISK_LEVEL).toBe(3);
+  });
+
+  // normal case: the summary agrees with simulate, compareRiskLevels and sustainableWithdrawal
+  test("summary gives the same numbers as the separate calls, as plain data", () => {
+    const plan = saver();
+    const summary = plan.summary(QUICK);
+    const result = plan.simulate(QUICK);
+    expect(summary.chance).toBe(result.probability.value);
+    expect(summary.balanceAtRetirement).toEqual(result.balanceAtRetirement);
+    expect(summary.medianBalanceAtEnd).toBe(result.medianBalanceAtEnd);
+    expect(summary.unluckyRunsOutAge).toBe(result.unluckyRunsOutAge);
+    expect(summary.levels).toEqual(plan.compareRiskLevels(QUICK).map((l) => ({ riskLevel: l.riskLevel, name: l.name, chance: l.probability.value })));
+    expect(summary.sustainableWithdrawal).toBe(plan.sustainableWithdrawal(GoalProbability.REALISTIC_FROM, QUICK));
+    expect(JSON.parse(JSON.stringify(summary))).toEqual(summary);   // survives postMessage from a worker
+  });
+});

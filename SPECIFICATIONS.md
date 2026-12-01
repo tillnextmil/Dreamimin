@@ -25,7 +25,9 @@
    volatility (see 10). AvailableFunds (`src/availableFunds.js`) holds
    the money the user has available for the goal and the spending
    recorded against it, and Expense (`src/expense.js`) is one recorded
-   spending (see 11).
+   spending (see 11). RetirementPlan (`src/retirementPlan.js`) holds the
+   user's retirement withdrawals and works out the chance the money lasts
+   (see 15).
 
 2. Input validation. Monthly income and monthly spending are required;
    net worth is optional and is treated as 0 when empty. In money fields,
@@ -114,15 +116,20 @@
    was. With the server, step 1 (the profile, the available funds and
    the recorded spending) is saved a moment after each change and loaded
    again when the page opens (see 18), and Start over clears it there
-   too. The page shows one of three steps at a time (Your money, Your goals, 
-   Your chances), chosen in the step bar or with Next and Back; the step is 
-   kept in the address (#money, #goal, #chances), so the browser's back button 
-   and links work. A step is marked done once its inputs are valid (for Your
-   goals, once there is a chosen goal that can be checked); the step bar
-   shows the monthly cash flow under Your money, the number of goals
-   under Your goals and, once the chances are worked out (see 16), the
-   one goal's chance or how many goals are realistic ("2 of 3
-   realistic") under Your chances.
+   too, along with the retirement plan (see 15). The page shows one of
+   four steps at a time (Your money, Your goals, Your chances, Your
+   retirement), chosen in the step bar or with Next and Back; the step is
+   kept in the address (#money, #goal, #chances, #retirement), so the
+   browser's back button and links work. A step is marked done once its
+   inputs are valid (for Your goals, once there is a chosen goal that can
+   be checked; for Your retirement, once its chance is shown); the step
+   bar shows the monthly cash flow under Your money, the number of goals
+   under Your goals, once the chances are worked out (see 16) the one
+   goal's chance or how many goals are realistic ("2 of 3 realistic")
+   under Your chances, and the chance the money lasts ("77% lasts")
+   under Your retirement. On a phone the step bar shows the current
+   step's name and only the number of the others (screen readers still
+   hear every name).
 
 7. Chance with investing (M2). The PPO planner (`src/ppoPlanner.js`)
    works out the probability of reaching one goal if the user invests.
@@ -343,7 +350,7 @@
     mock data until a route exists), and each route is tested against
     them. Until sign-in exists there is one user, so there is one
     profile, one set of available funds and one risk preference, and
-    no request names a user.
+    no request names a user. The same goes for the retirement plan.
 
     Conventions:
 
@@ -374,6 +381,9 @@
     | DELETE | `/api/profile` | Empties the profile again (Start over) | 204 |
     | GET | `/api/risk-preference` | The risk preference | 200 RiskPreference |
     | PUT | `/api/risk-preference` | Saves it | 200 RiskPreference |
+    | GET | `/api/retirement` | The retirement plan's choices | 200 Retirement |
+    | PUT | `/api/retirement` | Saves them | 200 Retirement |
+    | DELETE | `/api/retirement` | Removes them (Start over, or every field emptied) | 204 |
     | GET | `/api/goals` | Every goal; `sort` and `search` are optional | 200 Goal[] |
     | GET | `/api/goals/:id` | One goal | 200 Goal |
     | POST | `/api/goals` | Creates a goal | 201 Goal |
@@ -390,7 +400,6 @@
     | POST | `/api/funds-events` | Records income (raises the funds) or a loss (lowers them) | 201 FundsEvent |
     | PUT | `/api/funds-events/:id` | Edits one; the funds change by the difference | 200 FundsEvent |
     | DELETE | `/api/funds-events/:id` | Removes one and undoes its change to the funds | 204 |
-    | GET | `/api/portfolios` | The five portfolios, lowest risk first (see 10) | 200 Portfolio[] |
     | POST | `/api/plans` | Saves a plan the planner worked out | 201 Plan |
     | GET | `/api/plans/latest` | The plan saved most recently | 200 Plan |
 
@@ -409,6 +418,15 @@
     every portfolio can be used, as in the MVP. The page's picker (see 17)
     saves a new choice straight away; comparing the five levels before
     choosing one is the risk comparison (see 20).
+
+    Retirement: `{ "currentAge": 35, "retirementAge": 65, "lastsToAge":
+    95, "yearlyWithdrawal": 40000, "riskLevel": 3 }` (see 15). `PUT`
+    needs the three ages and the yearly withdrawal and checks them with
+    `RetirementPlan.validateChoices`, the same messages as the page;
+    `riskLevel` is optional and keeps its saved value (3, Balanced, at
+    first). Before the first `PUT`, and after a `DELETE`, every field but
+    `riskLevel` is `null`. The money it starts from and the monthly
+    saving aren't part of it: the page takes them from step 1 (see 15).
 
     Goal: `{ "id": 3, "name": "Car", "targetAmount": 12000,
     "targetDate": "2028-06-01", "priority": 4, "minAcceptableAmount":
@@ -469,8 +487,10 @@
     rules and messages as an Expense. `kind` in `GET` keeps one kind. An
     unknown id is a 404 ("No income or loss with that id.").
 
-    Portfolio: `{ "id": 3, "riskLevel": 3, "name": "Balanced",
-    "expectedReturn": 0.037, "volatility": 0.115 }`, read only.
+    Portfolios have no route: the five are rows of `investment_portfolio`,
+    added when the database is created (`server/db.js`) so saved plans
+    can point to them, and the page takes the same five from
+    InvestmentPortfolio (see 10).
 
     Plan: the planner runs on the page (in a Web Worker, see 7), and the
     page saves each finished plan so it can be shown again without
@@ -522,8 +542,9 @@
     one). Both `POST /api/plans` and `GET /api/plans/latest` are built.
 
     Storage. Each item is a row in the SQLite database, in the tables of
-    our ER diagram (`docs/er-diagram.drawio`): `profile`,
-    `risk_preference`, `goal`, `available_funds`, `expense`,
+    our ER diagram (`docs/er-diagram.drawio`, drawn in
+    `docs/er-diagram.png`): `profile`, `risk_preference`,
+    `retirement_plan` (see 15), `goal`, `available_funds`, `expense`,
     `funds_event`, `investment_portfolio`, `plan_result`, `goal_result`
     (one row per goal per plan, with `p_full`, `p_partial` and
     `verdict`) and `plan_year` (one row per year and portfolio of a
@@ -711,10 +732,46 @@
     level is a whole number from 1 to 5. A plan can't be changed after
     it is created.
 
-    Storage (planned). The ER diagram gets a `retirement_plan` table
-    with `current_age`, `retirement_age`, `lasts_to_age`,
-    `yearly_withdrawal` and `risk_level`, one row per profile; net worth
-    and monthly saving come from the profile.
+    `validateChoices` checks only what the user chooses (the three ages,
+    the withdrawal and the risk level) with the same messages, since net
+    worth and monthly saving come from step 1. `summary()` gives
+    everything step 4 shows as plain numbers: the chance, the balances,
+    the unlucky age, the chance at each risk level and the most that can
+    be taken out for a Realistic chance.
+
+    Storage. The `retirement_plan` table has `current_age`,
+    `retirement_age`, `lasts_to_age`, `yearly_withdrawal` and
+    `risk_level`, one row per profile, added the first time the user
+    saves it and removed by Start over (`/api/retirement`, see 12). Its
+    checks repeat the validation above, so a bad row can't be saved even
+    by a bug in a route. The starting money and the monthly saving come
+    from step 1, so they aren't stored here.
+
+    On the page. Step 4, Your retirement, asks for the user's age, the
+    age they want to retire at, what they'll take out each year and the
+    age the money should last to, plus how to invest (1 · Cautious to
+    5 · Aggressive, Balanced at first). An empty field says what to enter
+    ("Enter your age."); other messages are RetirementPlan's, shown under
+    a field once it has been left. The plan starts from the money for
+    goals (see 5), the same money steps 2 and 3 start from (a negative
+    amount counts as $0), and saves step 1's monthly cash flow (none when
+    it is negative) until the retirement age; the card says so in words.
+    Retirement is worked out on its own: it counts the same money and
+    monthly saving as the goals, as if all of it went to retirement, so
+    it shows retirement by itself, not what's left after paying for the
+    goals. The page says so above the fields and in the footnote. 250 ms after the last change the plan is worked
+    out in a Web Worker (`src/retirement.worker.js`, on the page when the
+    browser blocks workers), and the card shows the chance in a ring with
+    its verdict ("Every withdrawal is paid in 77% of 4,000 simulated
+    markets."), the balance at retirement in a typical market and from a
+    bad to a good one, what's left at the last age in a typical market,
+    the age the money runs out in a bad market (or "Still lasts to 95"),
+    and the most that can be taken out for an 80% chance. Below, each of
+    the five ways to invest lists its chance with a bar, and Use chooses
+    it. With the server, valid choices are saved 500 ms after they change
+    ("Your retirement plan is saved."), emptying every field removes
+    them, and they are loaded again when the page opens. A page opened
+    straight from disk keeps them in memory.
 
 16. Your chances (page). Step 3 plans every goal together with
     MultiGoalPlanner (see 14). It shows a message instead while step 1's
