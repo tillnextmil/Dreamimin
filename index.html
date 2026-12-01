@@ -114,7 +114,7 @@
 
             <p class="help save-status" id="money-save-status" aria-live="polite"></p>
             <fieldset class="spending">
-              <legend id="spending-legend">Record spending <span class="optional">(optional)</span></legend>
+              <legend id="spending-legend">Add spending <span class="optional">(optional)</span></legend>
 
               <div class="field-row">
                 <div class="field">
@@ -150,12 +150,16 @@
               </div>
 
               <div class="spending__buttons">
-                <button type="button" class="btn btn--ghost" id="spending-add">Record spending</button>
+                <button type="button" class="btn btn--ghost" id="spending-add">Add spending</button>
                 <button type="button" class="btn btn--ghost" id="spending-cancel" hidden>Cancel</button>
               </div>
               <p class="error" id="spending-error" role="alert"></p>
               <p class="help" id="spending-left" aria-live="polite"></p>
               <p class="spending__impact" id="spending-impact" aria-live="polite"></p>
+            </fieldset>
+
+            <section class="spending spending-log" id="spending-log" aria-labelledby="spending-log-title" hidden>
+              <h3 id="spending-log-title">Your spending</h3>
 
               <div class="spend-chart" id="spend-chart" hidden>
                 <p class="spend-chart__title" id="spend-chart-title">Spending by category</p>
@@ -167,41 +171,48 @@
                   <ul class="spend-chart__legend" id="spend-legend" aria-labelledby="spend-chart-title"></ul>
                 </div>
               </div>
+              <p class="help spend-chart__hint" id="spend-chart-hint" hidden>Add spending in another category to see how it splits up.</p>
 
+              <div class="spending-log__bar">
+                <p class="help" id="spending-shown" aria-live="polite"></p>
+                <button type="button" class="link-btn spending-log__filter" id="spending-filter-toggle" aria-expanded="false" aria-controls="spending-filters">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+                  Filter
+                </button>
+              </div>
               <div class="spending__filters" id="spending-filters" hidden>
                 <div class="field">
-                  <label for="filterCategory">Category</label>
+                  <label for="filterCategory">Show category</label>
                   <div class="control control--select">
                     <select id="filterCategory" name="filterCategory"></select>
                   </div>
                 </div>
                 <div class="field">
-                  <label for="filterSearch">Note</label>
+                  <label for="filterSearch">Search notes</label>
                   <div class="control">
-                    <input id="filterSearch" name="filterSearch" type="search" autocomplete="off" placeholder="Search notes" />
+                    <input id="filterSearch" name="filterSearch" type="search" autocomplete="off" placeholder="e.g. Groceries" />
                   </div>
                 </div>
                 <div class="field">
-                  <label for="filterFrom">From</label>
+                  <label for="filterFrom">From date</label>
                   <div class="control">
                     <input id="filterFrom" name="filterFrom" type="date" />
                   </div>
                 </div>
                 <div class="field">
-                  <label for="filterTo">To</label>
+                  <label for="filterTo">To date</label>
                   <div class="control">
                     <input id="filterTo" name="filterTo" type="date" />
                   </div>
                 </div>
               </div>
               <p class="error" id="spending-filter-error" role="alert"></p>
-              <p class="help" id="spending-shown" aria-live="polite"></p>
 
-              <ul class="spending__list" id="spending-list" aria-label="Recorded spending"></ul>
-            </fieldset>
-            
+              <ul class="spending__list" id="spending-list" aria-label="Your spending"></ul>
+            </section>
+
             <fieldset class="spending events">
-              <legend>Income or loss <span class="optional">(optional)</span></legend>
+              <legend>Add income or a loss <span class="optional">(optional)</span></legend>
               <p class="help">Money that comes in or goes out outside your usual month, like a bonus or a car repair. It changes your available funds.</p>
 
               <div class="field-row">
@@ -240,7 +251,7 @@
                 </div>
               </div>
 
-              <button type="button" class="btn btn--ghost" id="event-add">Record income or loss</button>
+              <button type="button" class="btn btn--ghost" id="event-add">Add income or loss</button>
               <p class="error" id="event-error" role="alert"></p>
               <ul class="spending__list" id="event-list" aria-label="Recorded income and losses"></ul>
             </fieldset>
@@ -302,33 +313,13 @@
           <div class="card goals">
             <div class="goals__head">
               <h2 id="goal-title" tabindex="-1">Your goals</h2>
-              <span class="goals__count" id="goal-count"></span>
-            </div>
-
-            <div class="goals__tools" id="goal-tools" hidden>
-              <div class="field">
-                <label for="goalSearch">Search</label>
-                <div class="control">
-                  <input id="goalSearch" name="goalSearch" type="search" autocomplete="off" placeholder="Goal name" />
-                </div>
+              <div class="goals__head-side">
+                <span class="goals__count" id="goal-count"></span>
+                <button type="button" class="btn btn--ghost btn--small" id="goal-new" hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                  New goal
+                </button>
               </div>
-              <div class="field">
-                <label for="goalSort">Sort by</label>
-                <div class="control control--select">
-                  <select id="goalSort" name="goalSort">
-                    <option value="date">Soonest date</option>
-                    <option value="priority">Most important</option>
-                    <option value="amount">Largest amount</option>
-                    <option value="name">Name, A to Z</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <p class="error" id="goal-list-error" role="alert"></p>
-            <ul class="goal-list" id="goal-list" aria-label="Your goals"></ul>
-            <div class="goal-list__empty" id="goal-list-empty">
-              <p id="goal-list-empty-text">No goals yet. Add your first one below.</p>
             </div>
 
             <fieldset class="goal-form" id="goal-form">
@@ -365,7 +356,7 @@
 
               <div class="field-row">
                 <div class="field">
-                  <label for="goalPriority">Priority</label>
+                  <label for="goalPriority">Importance</label>
                   <div class="control control--select">
                     <select id="goalPriority" name="goalPriority" aria-describedby="goalPriority-help goalPriority-error">
                       <option value="5">5, most important</option>
@@ -398,10 +389,43 @@
               <p class="help" id="goal-limit" aria-live="polite"></p>
               <p class="error" id="goal-form-error" role="alert"></p>
             </fieldset>
+
+            <div class="goals__tools" id="goal-tools" hidden>
+              <div class="field">
+                <label for="goalSearch">Search</label>
+                <div class="control">
+                  <input id="goalSearch" name="goalSearch" type="search" autocomplete="off" placeholder="Goal name" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="goalSort">Sort by</label>
+                <div class="control control--select">
+                  <select id="goalSort" name="goalSort">
+                    <option value="date">Soonest date</option>
+                    <option value="priority">Most important</option>
+                    <option value="amount">Largest amount</option>
+                    <option value="name">Name, A to Z</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <p class="error" id="goal-list-error" role="alert"></p>
+            <ul class="goal-list" id="goal-list" aria-label="Your goals"></ul>
+            <div class="goal-list__empty" id="goal-list-empty">
+              <p id="goal-list-empty-text">No goals yet. Add your first one above.</p>
+            </div>
+
           </div>
 
           <section class="card card--result goal-card" aria-labelledby="goal-result-title" aria-live="polite">
-            <h2 id="goal-result-title">Goal check</h2>
+            <div class="info-anchor goal-card__head">
+              <h2 id="goal-result-title">Goal check</h2>
+              <button type="button" class="info" aria-expanded="false" aria-controls="goal-check-help" aria-label="How the goal check works">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" /><path d="M9.7 9.4a2.4 2.4 0 0 1 4.6.9c0 1.6-2.3 2.1-2.3 3.6" /><path d="M12 17.1v.2" /></svg>
+              </button>
+              <p class="info__box" id="goal-check-help">It counts the money you have for goals (your available funds, or your net worth if you left those empty, minus the emergency fund you keep) and everything left over each month, as if all of it goes to this goal. Investment growth isn't counted here; your chances in step 3 add it. Choose a goal in the list to check it.</p>
+            </div>
 
             <div id="goal-empty" class="empty">
               <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true" fill="none" stroke="currentColor"
@@ -439,7 +463,6 @@
               <p id="goal-coverage" class="meter__caption"></p>
 
               <p id="goal-advice" class="callout"></p>
-              <p class="footnote">Counts the money you have for goals (your available funds, or your net worth if you left those empty, minus the emergency fund you keep) and everything left over each month, as if all of it goes to this goal. Investment growth isn't counted here; your chances in step 3 add it. Choose a goal in the list to check it.</p>
             </div>
           </section>
         </div>
@@ -469,6 +492,7 @@
           </div>
           
           <div class="risk" id="risk-section">
+            <h3 class="risk__title">Choose your risk</h3>
             <div class="field">
               <label for="riskLevel">Highest risk you're comfortable with</label>
               <div class="control control--select">
@@ -477,12 +501,18 @@
               <p class="help" id="riskLevel-help">The plan only invests in portfolios up to this level. Lower is steadier but usually grows less.</p>
             </div>
             <div class="field risk__esg">
-              <label class="checkbox" for="riskEsg">
-                <input type="checkbox" id="riskEsg" name="riskEsg" aria-describedby="riskEsg-help" />
-                Only ESG funds
-              </label>
-              <p class="help" id="riskEsg-help">Funds screened for environmental, social and governance standards. We assume they grow the same as the others.</p>
+              <div class="info-anchor">
+                <label class="checkbox" for="riskEsg">
+                  <input type="checkbox" id="riskEsg" name="riskEsg" aria-describedby="riskEsg-help" />
+                  Only ESG funds
+                </label>
+                <button type="button" class="info" aria-expanded="false" aria-controls="riskEsg-help" aria-label="What ESG funds are">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" /><path d="M9.7 9.4a2.4 2.4 0 0 1 4.6.9c0 1.6-2.3 2.1-2.3 3.6" /><path d="M12 17.1v.2" /></svg>
+                </button>
+                <p class="info__box" id="riskEsg-help">Funds screened for environmental, social and governance standards. We assume they grow the same as the others.</p>
+              </div>
             </div>
+            <p class="help risk__note" id="risk-note" hidden></p>
             <p class="help save-status" id="risk-status" aria-live="polite"></p>
           </div>
 
@@ -509,11 +539,17 @@
             <ul class="chances" id="chance-list" aria-label="Your chance of reaching each goal"></ul>
 
             <section class="odds-section levels" id="compare-section" aria-labelledby="compare-title" hidden>
-              <h3 id="compare-title">Compare the five risk levels</h3>
-              <p class="help" id="compare-help">Each goal's chance if the plan could invest up to each level. Choose a level to preview it; nothing changes until you use it. A quick estimate from the best possible plan (DP), so it can differ a little from the chances above. A level is the most risk the plan may take, so a higher level can sometimes show a lower chance for a goal: the plan gives up a sure part of it for a better shot at all of it.</p>
+              <div class="info-anchor">
+                <h3 id="compare-title">Compare the five risk levels</h3>
+                <button type="button" class="info" aria-expanded="false" aria-controls="compare-help" aria-label="More about comparing the risk levels">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" /><path d="M9.7 9.4a2.4 2.4 0 0 1 4.6.9c0 1.6-2.3 2.1-2.3 3.6" /><path d="M12 17.1v.2" /></svg>
+                </button>
+                <p class="info__box" id="compare-help">Each goal's chance if the plan could invest up to each level. It's a quick estimate from the best possible plan (DP), so it can differ a little from the chances above. A level is the most risk the plan may take, so a higher level can sometimes show a lower chance for a goal: the plan gives up a sure part of it for a better shot at all of it.</p>
+              </div>
+              <p class="help" id="compare-hint">Choose a level to preview it; nothing changes until you use it.</p>
               <p class="meter__caption" id="compare-working" hidden>Comparing the five levels…</p>
               <div class="levels__scroll">
-                <table class="levels__table" id="compare-table" aria-describedby="compare-help">
+                <table class="levels__table" id="compare-table" aria-describedby="compare-hint compare-help">
                   <caption class="sr-only">Your chance of reaching each goal at each risk level</caption>
                   <thead><tr id="compare-head"></tr></thead>
                   <tbody id="compare-body"></tbody>
@@ -548,7 +584,13 @@
               </section>
 
               <section class="odds-section whatif" aria-labelledby="whatif-title">
-                <h3 id="whatif-title">What if you saved a different amount?</h3>
+                <div class="info-anchor">
+                  <h3 id="whatif-title">What if you saved a different amount?</h3>
+                  <button type="button" class="info" aria-expanded="false" aria-controls="whatif-help" aria-label="More about this estimate">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" /><path d="M9.7 9.4a2.4 2.4 0 0 1 4.6.9c0 1.6-2.3 2.1-2.3 3.6" /><path d="M12 17.1v.2" /></svg>
+                  </button>
+                  <p class="info__box" id="whatif-help">A quick estimate from the best possible plan (DP), so it can differ a little from the chances above. Nothing you entered changes.</p>
+                </div>
                 <div class="whatif__control">
                   <div class="whatif__label">
                     <label for="whatif-saving">Saving each month</label>
@@ -558,7 +600,6 @@
                   <div class="whatif__scale" aria-hidden="true"><span id="whatif-min"></span><span id="whatif-max"></span></div>
                 </div>
                 <ul class="whatif__list" id="whatif-list" aria-live="polite"></ul>
-                <p class="help" id="whatif-help">A quick estimate from the best possible plan (DP), so it can differ a little from the chances above. Nothing you entered changes.</p>
                 <button type="button" class="link-btn" id="whatif-reset" hidden>Back to what you save now</button>
               </section>
             </div>
@@ -613,7 +654,7 @@
 
             <details class="how">
               <summary>How we got these numbers</summary>
-              <p>A reinforcement-learning planner (PPO) plays out thousands of possible markets for all your goals together, from one pot of money. At each step it chooses among five portfolios from cautious to aggressive, and when a goal comes due it pays it in full, pays the smallest amount you'd accept, or skips it to keep the money for a goal that matters more. It learns the moves that score best: a goal paid in full scores its priority, and a goal paid in part scores its priority times the share of the full amount paid.</p>
+              <p>A reinforcement-learning planner (PPO) plays out thousands of possible markets for all your goals together, from one pot of money. At each step it chooses among five portfolios from cautious to aggressive, and when a goal comes due it pays it in full, pays the smallest amount you'd accept, or skips it to keep the money for a goal that matters more. It learns the moves that score best: a goal paid in full scores its importance (1 to 5), and a goal paid in part scores its importance times the share of the full amount paid.</p>
               <p>Each goal's chance is how often the plan pays it, in full or in part, across 4,000 simulated markets.</p>
               <p>The five portfolios it chooses from, from lowest to highest risk:</p>
               <ul id="portfolio-list"></ul>

@@ -50,6 +50,7 @@
     link.href = `#${step}`;
     link.textContent = step === "goal" ? "Go to step 2" : "Go to step 1";
     $("odds-announce").textContent = "";
+    $("risk-note").hidden = true;
   }
 
   /* ---------- goal cards ---------- */
@@ -79,7 +80,7 @@
       item.dataset.goalId = goal.id;
       const body = document.createElement("div");
       body.className = "chance__body";
-      const meta = `${format.money(goal.targetAmount)} by ${format.monthYear(FinancialGoal.parseDate(goal.targetDate))} · Priority ${goal.priority} of 5`;
+      const meta = `${format.money(goal.targetAmount)} by ${format.monthYear(FinancialGoal.parseDate(goal.targetDate))} · Importance ${goal.priority} of 5`;
       body.append(
         text("p", "chance__name", goal.name),
         text("p", "chance__meta", meta),
@@ -129,6 +130,7 @@
     $("odds-result").setAttribute("aria-busy", "true");
     $("odds-announce").textContent = "";
     $("odds-reason").textContent = reason(plan, null);
+    $("risk-note").hidden = true;
     showCards(goals, left);
     $("plan-saved").hidden = true;
     if (fresh) {
@@ -198,6 +200,16 @@
       : `As a check, an exact dynamic-programming solution of the same problem scores ${score(result.dpUtility)}. The PPO planner scores ${score(result.utility)}, ${result.efficiencyText()} of that (its RL efficiency).`;
 
     lastChances = new Map(result.goals.map((r) => [String(r.goalId), r.chance.value]));
+
+    // when every goal already shows 100%, more risk can't raise any of them; say so by the risk
+    // choice, so a level that changes nothing isn't read as the choice not working
+    const allSure = result.goals.length > 0 && !$("chance-list").querySelector(".chance--left") &&
+      result.goals.every((r) => percent(r.chance.value) === "100%");
+    $("risk-note").hidden = !allSure;
+    $("risk-note").textContent = allSure
+      ? "Every goal is already at 100%, so more risk can't raise them. Compare the levels below to see what a lower level would change."
+      : "";
+
     const realistic = result.realisticCount();
     $("odds-announce").textContent = plan.goals.length === 1
       ? `Your chance of reaching ${plan.goals[0].name} is ${result.goals[0].chance.toPercent()}.`

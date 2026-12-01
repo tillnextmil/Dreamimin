@@ -96,7 +96,7 @@
     $("spending-add").disabled = !funds || !ready;
     showByCategory(funds && ready ? byCategory : []);
     const total = funds && ready ? funds.expenses.length : 0;
-    $("spending-filters").hidden = total === 0;
+    $("spending-log").hidden = total === 0;
     $("spending-filter-error").textContent = total ? filterError : "";
     if (!funds || !ready) {
       $("spending-left").textContent = "";
@@ -213,6 +213,7 @@
   function showByCategory(rows) {
     const chart = $("spend-chart");
     chart.hidden = rows.length < 2;
+    $("spend-chart-hint").hidden = rows.length !== 1;   // so one category doesn't read as a missing chart
     if (chart.hidden) return;
     const built = PieChart.build({
       slices: rows.map((r) => ({ key: r.category, value: r.amount, label: `${categoryName(r.category)}: ${format.cents(r.amount)}` })),
@@ -297,10 +298,10 @@
     $("spendNote").value = note || "";
   }
 
-  /* the form either records new spending or edits one ("Edit spending", Save changes and Cancel) */
+  /* the form either adds new spending or edits one ("Edit spending", Save changes and Cancel) */
   function setSpendingMode(editing) {
-    $("spending-legend").firstChild.textContent = editing ? "Edit spending " : "Record spending ";
-    $("spending-add").textContent = editing ? "Save changes" : "Record spending";
+    $("spending-legend").firstChild.textContent = editing ? "Edit spending " : "Add spending ";
+    $("spending-add").textContent = editing ? "Save changes" : "Add spending";
     $("spending-cancel").hidden = !editing;
     if (editing) $("spendAmount").focus();
   }
@@ -314,10 +315,18 @@
     for (const id of ["filterCategory", "filterFrom", "filterTo", "filterSearch"]) $(id).value = "";
   }
 
+  /* the filters fold away behind the Filter button above the list */
+  function showFilters(open) {
+    $("spending-filter-toggle").setAttribute("aria-expanded", String(open));
+    $("spending-filters").hidden = !open;
+  }
+  const filtersOpen = () => $("spending-filter-toggle").getAttribute("aria-expanded") === "true";
+  const focusFilters = () => $("filterCategory").focus();
+
   D.views.money = {
     showMoney, showCategories, showSpending, confirmRemoveSpending, focusAfterRemove,
     showSpendingError, showSpendingImpact, setSpendingDate, clearSpendingInputs, showSaveStatus,
-    fillSpendingInputs, setSpendingMode, readFilters, clearFilters,
+    fillSpendingInputs, setSpendingMode, readFilters, clearFilters, showFilters, filtersOpen, focusFilters,
     showEvents, confirmRemoveEvent, showEventError, clearEventInputs,
   };
 })(window.Dreamimin);

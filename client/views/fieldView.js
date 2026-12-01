@@ -1,7 +1,8 @@
 /* ============================================================
    Field and dialog views shared by the steps: an error message
-   under a form field, and a confirm dialog that answers with a
-   promise. Display only; the controllers decide what to show.
+   under a form field, a confirm dialog that answers with a
+   promise, and the (?) buttons that open a longer explanation.
+   Display only; the controllers decide what to show.
    ============================================================ */
 
 (function (D) {
@@ -40,6 +41,38 @@
     });
   }
 
+  /* The (?) buttons next to a heading or field (class "info", aria-controls naming its box). A
+     click, Enter or Space opens the longer explanation in a small box and keeps it open; a second
+     click, Escape or a click anywhere else closes it. With a mouse, pointing at the heading or the
+     button shows it too (styles.css). The text stays in the page while closed, so a field whose
+     aria-describedby names it still reads it. */
+  function wireInfoTips(root = document) {
+    const buttons = [...root.querySelectorAll("button.info")];
+    const boxOf = (button) => document.getElementById(button.getAttribute("aria-controls"));
+    const isOpen = (button) => button.getAttribute("aria-expanded") === "true";
+    function setOpen(button, open) {
+      button.setAttribute("aria-expanded", String(open));
+      boxOf(button).classList.toggle("is-open", open);
+    }
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        const open = !isOpen(button);
+        for (const other of buttons) if (other !== button && isOpen(other)) setOpen(other, false);
+        setOpen(button, open);
+      });
+    }
+    document.addEventListener("keydown", (event) => {
+      const open = buttons.find(isOpen);
+      if (event.key !== "Escape" || !open) return;
+      setOpen(open, false);
+      open.focus();
+    });
+    document.addEventListener("click", (event) => {
+      if (event.target.closest("button.info, .info__box")) return;
+      for (const button of buttons) if (isOpen(button)) setOpen(button, false);
+    });
+  }
+
   D.views = D.views || {};
-  D.views.fields = { showFieldError, confirm };
+  D.views.fields = { showFieldError, confirm, wireInfoTips };
 })(window.Dreamimin);
