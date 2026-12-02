@@ -1,7 +1,8 @@
 /* ============================================================
    Step 3 view (Your chances): a card per goal with its chance
    and verdict, the money over time (timelineChart.js), the
-   what-if slider, and the plan's scores. Display only; the odds
+   what-if slider, the plan's scores and its explanation in plain
+   words. Display only; the odds
    controller runs the planner and decides what to show.
    ============================================================ */
 
@@ -228,6 +229,28 @@
       : `This plan couldn't be saved. ${saved.message}`;
   }
 
+  /* The "Explain my plan" box: null hides it; otherwise { saved: the plan's save state, state:
+     "asking" | "done" | "failed" or nothing yet, text, message }. The answer is set as text, never HTML. */
+  function showExplanation(explanation) {
+    const box = $("explain");
+    box.hidden = !explanation;
+    if (!explanation) return;
+    const { saved, state, text = "", message = "" } = explanation;
+    const button = $("explain-plan"), answer = $("explain-text"), status = $("explain-status");
+    const asking = state === "asking";
+    button.hidden = state === "done";
+    button.disabled = saved !== "saved" || asking;
+    answer.hidden = state !== "done";
+    answer.textContent = state === "done" ? text : "";
+    status.textContent = asking ? "Asking Claude…"
+      : state === "failed" ? message
+      : saved === "saving" ? "The plan is being saved first…"
+      : saved === "failed" ? "Save the plan to get an explanation."
+      : "";
+    status.classList.toggle("is-error", state === "failed");
+    box.setAttribute("aria-busy", String(asking));
+  }
+
   /* ---------- money over time ---------- */
 
   let chart = null;   // { points, start, goals, today, stops, index }
@@ -441,7 +464,7 @@
   }
 
   D.views.odds = {
-    showEmpty, showWorking, showTraining, showTrainingError, showPlan, showSaved,
+    showEmpty, showWorking, showTraining, showTrainingError, showPlan, showSaved, showExplanation,
     showTimeline, clearTimeline, setWhatIfRange, showWhatIfValue, showWhatIf, showWhatIfWorking, 
     showPortfolios, showRisk, readEsg, showRiskStatus, showUpgrade, readUpgrade, showUpgradeChoices,
     showUpgradeError, showUpgradeStatus, resetUpgrade, showChanges,

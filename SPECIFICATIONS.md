@@ -404,6 +404,7 @@
     | DELETE | `/api/funds-events/:id` | Removes one and undoes its change to the funds | 204 |
     | POST | `/api/plans` | Saves a plan the planner worked out | 201 Plan |
     | GET | `/api/plans/latest` | The plan saved most recently | 200 Plan |
+    | POST | `/api/plans/:id/explanation` | Claude explains a saved plan in plain words | 200 Explanation |
 
     Profile: `{ "id": 1, "name": "My profile", "income": 5000,
     "expenses": 3200, "netWorth": 12000, "emergencyFund": 6000 }`. `PUT`
@@ -542,6 +543,21 @@
     and `server/repositories/planRepository.js`, which reads a saved plan
     back in this shape (`findById`, and `findLatest` for the most recent
     one). Both `POST /api/plans` and `GET /api/plans/latest` are built.
+
+    Explanation: `{ "planId": 7, "text": "..." }`, a few sentences from
+    Claude (Anthropic's AI) about a saved plan. The request has no body:
+    the server builds the prompt itself from the saved plan and the
+    user's goals (risk level and path; each goal's amount, date,
+    importance, chances and verdict), so the page can't add text to it.
+    404 ("No plan with that id.") for an unknown id; 503 ("AI
+    explanations aren't set up on this server.") when the server has no
+    `ANTHROPIC_API_KEY`; 429 when a new explanation is asked for within
+    10 seconds of the last Claude call; 502 when Claude fails or declines.
+    The same prompt gets the answer kept from before, without a new call.
+    The API key is read from the environment on the server only
+    (`server/ai/claudeClient.js`), never sent to the page and never
+    committed. Layers: `server/routes/explainRoutes.js`,
+    `server/services/explainService.js` and `server/ai/claudeClient.js`.
 
     Storage. Each item is a row in the SQLite database, in the tables of
     our ER diagram (`docs/er-diagram.drawio`, drawn in

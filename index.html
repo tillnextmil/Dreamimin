@@ -663,6 +663,14 @@
 
             <p class="footnote plan-saved" id="plan-saved" role="status" hidden></p>
 
+            <section class="odds-section explain" id="explain" aria-labelledby="explain-title" hidden>
+              <h3 id="explain-title">Your plan in plain words</h3>
+              <p class="help">Claude, an AI, reads this plan's numbers and your goal names and explains them. It can make mistakes, so check it against the numbers above. Not financial advice.</p>
+              <button type="button" class="btn btn--ghost btn--small" id="explain-plan">Explain my plan</button>
+              <p class="callout explain__text" id="explain-text" hidden></p>
+              <p class="help save-status" id="explain-status" aria-live="polite"></p>
+            </section>
+
             <details class="how">
               <summary>How we got these numbers</summary>
               <p>A reinforcement-learning planner (PPO) plays out thousands of possible markets for all your goals together, from one pot of money. At each step it chooses among five portfolios from cautious to aggressive, and when a goal comes due it pays it in full, pays the smallest amount you'd accept, or skips it to keep the money for a goal that matters more. It learns the moves that score best: a goal paid in full scores its importance (from 1 for Lowest to 5 for Highest), and a goal paid in part scores its importance times the share of the full amount paid.</p>
