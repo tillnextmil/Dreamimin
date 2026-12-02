@@ -14,8 +14,10 @@ away:
 | Usability tests: plan, checklist and what's where | [usability/README.md](usability/README.md) |
 | Usability test: interview questions | [usability/interview-questions.md](usability/interview-questions.md) |
 | Usability test: consent form and notes template | [usability/consent-form.md](usability/consent-form.md), [usability/notes-template.md](usability/notes-template.md) |
-| Usability test: summary, notes and signed forms | `usability/test-1/`, `usability/test-2/`, `usability/summary.md`, added after the two tests |
-| Demo video | Linked here once it is recorded |
+| Usability test: summary | [usability/summary.md](usability/summary.md) |
+| Usability test: processed notes | [usability/processed-notes.md](usability/processed-notes.md) |
+| Usability test 1: notes and consent | [usability/test-1/](usability/test-1/) |
+| Demo video | [Google Drive folder](https://drive.google.com/drive/folders/1LhUDkSdg1FnekvWbvhNc_oQttOnHhm2F) |
 
 To edit a diagram, open its `.drawio` file at
 [app.diagrams.net](https://app.diagrams.net) (File > Open from > Device)
