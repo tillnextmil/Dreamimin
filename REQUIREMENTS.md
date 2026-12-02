@@ -39,8 +39,8 @@ the proposal and the interviews these requirements come from are in
 ## Goals
 
 10. As a user, I can add as many goals as I need (up to 20), each with a
-    name, a target amount, a target date, how important it is (priority 1
-    to 5), and optionally the smallest amount I would accept instead of
+    name, a target amount, a target date, how important it is (Highest,
+    High, Medium, Low or Lowest), and optionally the smallest amount I would accept instead of
     the full one.
 11. As a user, I can change a goal's amount, importance or date partway
     through the plan, including extending its timeline without deleting
@@ -49,7 +49,9 @@ the proposal and the interviews these requirements come from are in
     importance, amount or name.
 13. As a user, I can check one goal on its own: how much I need to save
     each month to reach it by its date, whether what I have left each
-    month is enough, and when I would reach it at my current pace.
+    month is enough, and when I would reach it at my current pace, and add its date to Google
+    Calendar or download it as a calendar file for Apple Calendar or
+    Outlook.
 
 ## Investing and Risk
 
