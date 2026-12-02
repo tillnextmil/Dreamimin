@@ -21,3 +21,7 @@ services:
       # when the service wakes up from sleeping.
       - key: DB_FILE
         value: /tmp/dreamimin.db
+      # Turns on "Explain my plan". sync: false means Render asks for the
+      # value in its dashboard; the key itself never goes in this file.
+      - key: ANTHROPIC_API_KEY
+        sync: false

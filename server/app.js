@@ -8,7 +8,8 @@
      src/           domain classes, shared with the page
 
    createApp takes the database instead of opening one, so tests
-   can pass an in-memory database.
+   can pass an in-memory database, and the AI client (null when
+   no API key is set), so tests can pass a fake.
    ============================================================ */
 
 const path = require("node:path");
@@ -31,6 +32,8 @@ const { fundsRoutes, expenseRoutes, fundsEventRoutes } = require("./routes/funds
 const RiskPreferenceRepository = require("./repositories/riskPreferenceRepository");
 const RiskPreferenceService = require("./services/riskPreferenceService");
 const riskPreferenceRoutes = require("./routes/riskPreferenceRoutes");
+const ExplainService = require("./services/explainService");
+const explainRoutes = require("./routes/explainRoutes");
 const RetirementRepository = require("./repositories/retirementRepository");
 const RetirementService = require("./services/retirementService");
 const retirementRoutes = require("./routes/retirementRoutes");
@@ -39,15 +42,17 @@ const ROOT = path.join(__dirname, "..");
 /* only the page's own files are served, never the database, package.json or the server code */
 const PAGE_FILES = ["index.html", "styles.css", "logo.png"];
 
-function createApp({ db }) {
+function createApp({ db, ai = null }) {
   const goalRepository = new GoalRepository(db);
+  const planRepository = new PlanRepository(db);
   const goalService = new GoalService(goalRepository, { profileId: PROFILE_ID });
-  const planService = new PlanService(new PlanRepository(db), goalRepository, { profileId: PROFILE_ID });
+  const planService = new PlanService(planRepository, goalRepository, { profileId: PROFILE_ID });
   const profileService = new ProfileService(new ProfileRepository(db), { profileId: PROFILE_ID });
   const fundsService = new FundsService(
   new FundsRepository(db), new ExpenseRepository(db), new FundsEventRepository(db), { profileId: PROFILE_ID }
   );
   const riskPreferenceService = new RiskPreferenceService(new RiskPreferenceRepository(db), { profileId: PROFILE_ID });
+  const explainService = new ExplainService(planRepository, goalRepository, ai, { profileId: PROFILE_ID });
   const retirementService = new RetirementService(new RetirementRepository(db), { profileId: PROFILE_ID });
 
   const app = express();
@@ -59,6 +64,7 @@ function createApp({ db }) {
   app.use("/api/expenses", expenseRoutes(fundsService));
   app.use("/api/funds-events", fundsEventRoutes(fundsService));
   app.use("/api/plans", planRoutes(planService));
+  app.use("/api/plans", explainRoutes(explainService));
   app.use("/api/profile", profileRoutes(profileService));
   app.use("/api/retirement", retirementRoutes(retirementService));
   app.use("/api", (req, res) => {

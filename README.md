@@ -36,6 +36,22 @@ PORT=4000 DB_FILE=/tmp/dreamimin.db npm start
 |---|---|---|
 | `PORT` | `3000` | The port the page and the API are served on |
 | `DB_FILE` | `data/dreamimin.db` | The SQLite file the server saves to (not committed) |
+| `ANTHROPIC_API_KEY` | not set | Turns on "Explain my plan" in step 3 (see below) |
+
+### Turn on "Explain my plan" (optional)
+
+Step 3 can ask Claude to explain a plan in plain words. It needs an
+Anthropic API key, which stays on the server: never put it in the page's
+code, and never commit it.
+
+1. Create a key at [console.anthropic.com](https://console.anthropic.com)
+   and set a monthly spend limit there.
+2. In the project folder, create a file named `.env` (git ignores it)
+   with one line: `ANTHROPIC_API_KEY=your-key`
+3. Check git won't commit it: `git check-ignore .env` should print `.env`.
+4. `npm start` reads `.env` and prints "AI explanations are on."
+
+Without a key everything else works, and the button says it isn't set up.
 
 The API routes are under `/api` and are listed in
 [SPECIFICATIONS.md](SPECIFICATIONS.md), item 12.
@@ -50,6 +66,9 @@ service, the page and the API together:
 3. Render builds `main` with `npm ci --omit=dev`, starts it with
    `npm start`, and gives the app a public `https://….onrender.com`
    address. Every merge to `main` deploys again.
+4. Optional: to turn on "Explain my plan", open the service's Environment
+   page on Render and set `ANTHROPIC_API_KEY` there. Never put the key in
+   `render.yaml`.
 
 Our copy is live at <https://dreamimin.onrender.com>.
 
@@ -95,7 +114,8 @@ as the run's `playwright-report` artifact.
 ```
 index.html, styles.css   the page's markup and styles (served by npm start)
 client/     the page's code: views, controllers and the API client
-server/     the Express server: API routes, services, repositories, SQLite schema
+server/     the Express server: API routes, services, repositories, SQLite schema,
+            and ai/, the only code that calls Claude and reads the API key
 src/        domain classes and the goal planner, used by the page and the server; unit tested
 tests/      unit and API tests; every tests/*.test.js file runs automatically
 data/       the database npm start creates (not committed)
@@ -119,7 +139,8 @@ so each can be tested on its own:
 `server/app.js` connects the layers and `server/index.js` starts the
 server. The routes are `/api/profile`, `/api/funds`, `/api/expenses`,
 `/api/funds-events`, `/api/goals`, `/api/risk-preference`,
-`/api/retirement` and `/api/plans`; SPECIFICATIONS.md, item 12, is the
+`/api/retirement`, `/api/plans` and `/api/plans/:id/explanation`;
+SPECIFICATIONS.md, item 12, is the
 full contract. To add one, follow `/api/retirement`: a repository, a
 service, a router, one line in `server/app.js`, and tests like
 `tests/retirementService.test.js` and `tests/retirementApi.test.js`.

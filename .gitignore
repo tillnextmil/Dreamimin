@@ -13,3 +13,6 @@ __pycache__/
 # Playwright's results and reports (npm run test:e2e)
 test-results/
 playwright-report/
+# secrets: the Anthropic API key lives here and must never reach GitHub
+.env
+.env.*

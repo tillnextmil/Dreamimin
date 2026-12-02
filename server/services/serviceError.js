@@ -28,6 +28,21 @@ class ServiceError extends Error {
   static conflict(message) {
     return new ServiceError(409, { error: message });
   }
+
+  /* 429: asked again too soon */
+  static tooSoon(message) {
+    return new ServiceError(429, { error: message });
+  }
+
+  /* 502: a service the app relies on (the Anthropic API) failed */
+  static badGateway(message) {
+    return new ServiceError(502, { error: message });
+  }
+
+  /* 503: the feature isn't set up on this server */
+  static unavailable(message) {
+    return new ServiceError(503, { error: message });
+  }
 }
 
 module.exports = ServiceError;

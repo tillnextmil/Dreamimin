@@ -36,6 +36,7 @@
     notify,
     showImpact: D.views.money.showSpendingImpact,
     savePlan: planApi && ((body) => planApi.save(body)), riskApi,
+    explainPlan: planApi && ((planId) => planApi.explain(planId)),
     raiseGoal: (id, amount) => goals.raiseTarget(id, amount),
     onJob: (args) => riskCompare.show(args),
   });

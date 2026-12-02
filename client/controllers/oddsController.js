@@ -6,8 +6,9 @@
    the planner's quick estimate, keeps the risk preference (the
    highest risk level the plan uses and the ESG choice, saved on
    the server), compares raising a goal with taking less risk
-   when extra money comes in, and tells the odds view and the
-   step bar what to show.
+   when extra money comes in, asks for a saved plan's explanation
+   in plain words (Claude, through the server), and tells the
+   odds view and the step bar what to show.
    ============================================================ */
 
 (function (D) {
@@ -30,9 +31,11 @@
      savePlan(body) saves a finished plan (POST /api/plans) and returns a promise, or is null when
      there is no server to save to; riskApi is a RiskApi (HttpRiskApi), or null without a server;
      raiseGoal(goalId, targetAmount) saves a goal's new amount and returns a promise;
+     explainPlan(planId) asks the server to explain a saved plan and resolves to { text }, or is
+     null when there is no server;
      onJob({ job, planned, preference }) gets the planner's job each time it is worked out (null
      when there is nothing to plan), for the risk level comparison */
-  function createOddsController({ notify, showImpact, savePlan = null, riskApi = null, raiseGoal, onJob = () => {} }) {
+  function createOddsController({ notify, showImpact, savePlan = null, riskApi = null, raiseGoal, explainPlan = null, onJob = () => {} }) {
     /* the planner gives the same result for the same job, so finished plans are kept per job */
     const plans = new Map();
     let worker = null, runId = 0, debounce = null, currentKey = null;
@@ -62,6 +65,7 @@
       resetWhatIf(null);
       showImpact("");
       view.showEmpty(text, step);
+      view.showExplanation(null);
       notify("plan:empty");
     }
 
@@ -72,12 +76,45 @@
       if (savePlan && (!done.saved || done.saved.state === "failed")) {
         done.saved = { state: "saving" };
         savePlan(done.result.toJSON()).then(
-          () => { done.saved = { state: "saved" }; },
+          (saved) => { done.saved = { state: "saved", id: saved && saved.id }; },
           (error) => { done.saved = { state: "failed", message: error.message }; },
-        ).then(() => { if (key === currentKey) view.showSaved(done.saved); });
+        ).then(() => {
+          if (key !== currentKey) return;
+          view.showSaved(done.saved);
+          showExplanation(done);
+        });
       }
-      if (key === currentKey) view.showSaved(done.saved);
+      if (key === currentKey) {
+        view.showSaved(done.saved);
+        showExplanation(done);
+      }
     }
+
+    /* ---------- explain my plan ---------- */
+
+    /* done.explanation is { state: "asking" | "done" | "failed", text, message } for that plan, so
+       going back to a plan shows its answer again without asking twice */
+    function showExplanation(done) {
+      if (!explainPlan || !done) return view.showExplanation(null);
+      view.showExplanation({ saved: done.saved && done.saved.state, ...done.explanation });
+    }
+
+    async function explain() {
+      const key = currentKey, done = plans.get(key);
+      if (!explainPlan || !done || !done.saved || !done.saved.id) return;
+      if (done.explanation && ["asking", "done"].includes(done.explanation.state)) return;
+      done.explanation = { state: "asking" };
+      showExplanation(done);
+      try {
+        const { text } = await explainPlan(done.saved.id);
+        done.explanation = { state: "done", text };
+      } catch (error) {
+        done.explanation = { state: "failed", message: error.message };
+      }
+      if (key === currentKey) showExplanation(done);
+    }
+
+    document.getElementById("explain-plan").addEventListener("click", explain);
 
     /* the planner's result as a MultiGoalPlan, its portfolios named for the preference ("ESG Balanced") */
     const toPlan = (message) => new MultiGoalPlan({ ...message, portfolios: preference.portfolioNames(message.portfolios) });
@@ -211,6 +248,7 @@
       view.showUpgrade(planned, latestIncome);
 
       view.showWorking({ goals: planned, left, fresh, plan });
+      view.showExplanation(null);   // shown again once this plan is ready and saved
       if (plans.has(key)) {
         stopPlanner();
         currentKey = key;
