@@ -6,7 +6,7 @@ interviewer at least once, and nobody leads more than one test.
 | Test | Lead | Note-taker | Participant | Date | Format |
 |---|---|---|---|---|---|
 | 1 | Jess | Autiana | John Stegeman | 11/29/2026 | Discord |
-| 2 | Autiana | Aiyan | Artis Wallace | | |
+| 2 | Aiyan | Autiana | Y.B. | 11/30/2026 | In person |
 
 ## Before we start
 

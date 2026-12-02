@@ -6,7 +6,7 @@ at least once, and nobody leads more than one test.
 | Test | Lead | Note-taker | Participant | Date |
 |---|---|---|---|---|
 | 1 | Jess | Autiana | John Stegeman | 11/29/2026 |
-| 2 | Autiana | Aiyan | Artis Wallace | |
+| 2 | Aiyan | Autiana | Y.B. | 11/30/2026 |
 
 ## In this folder
 
@@ -15,7 +15,7 @@ at least once, and nobody leads more than one test.
 | [interview-questions.md](interview-questions.md) | The interview script: intro, questions about how the participant plans today, tasks, and wrap-up |
 | [consent-form.md](consent-form.md) | The consent form. Print it (or copy it into a doc); the participant and both interviewers sign it before the test |
 | [notes-template.md](notes-template.md) | What each interviewer fills in on the day |
-| [test-1/](test-1/), `test-2/` | For each test: who signed the consent form (`consent.md`; the signed copy stays private because this repository is public) and each interviewer's notes (`notes-<name>.md`) |
+| [test-1/](test-1/), [test-2/](test-2/) | For each test: who signed the consent form (`consent.md`; the signed copy stays private because this repository is public) and each interviewer's notes (`notes-<name>.md`) |
 | [processed-notes.md](processed-notes.md) | Both tests' notes combined: what happened in each task, and the problems we saw, most serious first |
 | [summary.md](summary.md) | One paragraph per test: what we learned, with examples, and whether it changes the app and why or why not |
 

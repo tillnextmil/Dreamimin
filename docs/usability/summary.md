@@ -27,4 +27,24 @@ cause yet, so it stays a known issue.
 
 ## Test 2
 
-[Autiana adds test 2 here.]
+On 11/30/2026 we tested the app in person with Y.B., who doesn't really track
+their finances but saves for more expensive things and plans in Apple Notes.
+Aiyan led and Autiana took notes. They moved through the money and goal steps
+quickly, about 30 seconds a task, and understood step 3 on their own: "I see
+the graph which shows my savings plan, as well as the chances of achieving my
+goals, and the risk that I am taking on." They called the app "much better,
+since I usually plan in just Apple Notes." The clearest problem was spending.
+Asked to record a dinner, they scrolled to the goal form and added a goal
+named "Dinner," and at the end they said the record spending part was "a
+little small and confusing." The test 1 participant had misread the same
+button, so we learned that spending and goals sat too close together and
+looked too alike. We split spending into its own "Your spending" section with
+an "Add spending" button, and folded the goal form behind a New goal button so
+it isn't the first thing in step 2. They also needed help twice in step 3,
+once to find the what-if slider and once to find the extra money box, and said
+the hardest part was "switching back between the tabs to change information,
+sometimes I got lost." We kept the four-step layout, because the step bar
+shows where you are and what's done and keeps each step short, and moving the
+risk choice into its table already made step 3 easier to scan. We didn't move
+the extra money box, because it's meant to come last, after the user has seen
+their chances.
