@@ -75,7 +75,9 @@ the proposal and the interviews these requirements come from are in
     stretch, or Not realistic yet, and how much of the chance comes from
     reaching only the smallest amount I would accept.
 20. As a user, I can see why: what I will have put away before any growth
-    compared with what all my goals cost.
+    compared with what all my goals cost. I can also ask for my saved
+    plan to be explained in plain words by AI (Claude), and I'm told
+    clearly when that isn't available, without it changing my plan.
 21. As a user, I can see which kind of portfolio the plan uses each year,
     and a chart of my money for goals over time in a bad, a typical and a
     good market, with the drop where each goal is paid.
