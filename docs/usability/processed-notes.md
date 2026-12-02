@@ -2,7 +2,7 @@
 
 Both tests' notes combined: what happened in each task, then the problems we
 saw, most serious first, and what we did about each one. The raw notes are in
-[test-1/](test-1/) and `test-2/` (once test 2 is added).
+[test-1/](test-1/) and `test-2/` (test-2/).
 
 ## Test 1
 
@@ -52,4 +52,42 @@ Severity: **3** stopped the task, **2** slowed them down or confused them,
 
 ## Test 2
 
-[Autiana adds test 2 here.]
+Y.B., 11/30/2026, in person. Aiyan Tong led and Autiana Wallace took notes
+([notes-autiana.md](test-2/notes-autiana.md)). Build tested: `main` at
+`3eb2813`. Not recorded.
+
+### Who they are and how they plan today
+
+They don't really track their finances, but they save for more expensive
+things and sometimes have to choose between, say, clothes and entertainment.
+When they can't meet a goal, they cancel it. They plan in Apple Notes. So they
+are a lighter planner than the test 1 participant, which made them a good
+check of whether the app is easy to start with.
+
+### Tasks
+
+| Task | Result | What happened |
+|---|---|---|
+| Enter their money | Finished, 1 min | Easy |
+| Record a dinner | Finished, 30 s | Added the dinner as a **goal** named "Dinner" instead of as spending |
+| Add both goals | Finished, 30 s | Same process for both goals |
+| Find the chance of each goal | Finished, 15 s | Found them on the next page |
+| Update the trip | Finished, 1 min | Read step 3 correctly: "the chances of achieving my goals, and the risk that I am taking on" |
+| Try saving $200 more | With help, 1 min | Needed help getting to the what-if slider |
+| Choose a risk level | Finished, 30 s | Chose a level at the top of step 3 and saw the chances recalculate |
+| Extra money: bigger goal or less risk | With help, 1 min | Needed help finding the extra money box at the bottom of step 3 |
+
+Tasks 9 (search and sort) and 10 (remove the trip) weren't run.
+
+### Problems, most serious first
+
+Severity: **3** stopped the task, **2** slowed them down or confused them,
+**1** small or cosmetic. Nothing stopped a task.
+
+| # | Where | Problem | Severity | What we did |
+|---|---|---|---|---|
+| 1 | Step 2, goal form | Recorded the dinner as a goal instead of as spending | 2 | **Changed** (`478f19d`): spending has its own "Your spending" section with an "Add spending" button, and the goal form now folds away behind a New goal button |
+| 2 | Step 3, what-if slider | Needed help finding where to try saving more | 2 | **Not changed**: it sits next to the chart it changes, and moving the risk choice into its table made step 3 shorter to scan |
+| 3 | Step 3, extra money | Needed help finding the box at the bottom of step 3 | 2 | **Not changed**: it comes last on purpose, after the user has seen their chances |
+| 4 | Moving between steps | "Sometimes I got lost" switching between steps | 2 | **Not changed**: the step bar shows the current step and a summary of each finished one, and Next and Back move in order |
+| 5 | Step 1, spending | "A little small and confusing" | 1 | **Changed** (`478f19d`): spending was split into its own section with the chart and a list |

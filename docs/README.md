@@ -17,6 +17,7 @@ away:
 | Usability test: summary | [usability/summary.md](usability/summary.md) |
 | Usability test: processed notes | [usability/processed-notes.md](usability/processed-notes.md) |
 | Usability test 1: notes and consent | [usability/test-1/](usability/test-1/) |
+| Usability test 2: notes and consent | [usability/test-2/](usability/test-2/) |
 | Demo video | [Google Drive folder](https://drive.google.com/drive/folders/1LhUDkSdg1FnekvWbvhNc_oQttOnHhm2F) |
 
 To edit a diagram, open its `.drawio` file at
